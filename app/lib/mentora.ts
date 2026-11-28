@@ -15,7 +15,12 @@ export type SignerWallet = ConstructorParameters<typeof AnchorProvider>[1];
 
 /** Program ready to sign with the given wallet. */
 export function getProgram(connection: Connection, wallet: SignerWallet): MentoraProgram {
-  const provider = new AnchorProvider(connection, wallet, { commitment: "confirmed" });
+  // The preflight check must use the same commitment as the blockhash; with the RPC default
+  // ("finalized") a fresh blockhash is sometimes unknown and the send fails with "Blockhash not found".
+  const provider = new AnchorProvider(connection, wallet, {
+    commitment: "confirmed",
+    preflightCommitment: "confirmed",
+  });
   return new Program(idl as Mentora, provider);
 }
 
@@ -67,9 +72,23 @@ export const receiptMessage = (receipt: string, question: string) =>
 
 /** Turns a failed transaction into a message a person can read. */
 export function errorMessage(e: unknown): string {
-  const anchor = e as { error?: { errorMessage?: string }; message?: string };
+  const anchor = e as { error?: { errorMessage?: string }; message?: string; logs?: string[] };
   if (anchor?.error?.errorMessage) return anchor.error.errorMessage;
   const message = anchor?.message ?? String(e);
+  console.error("Mentora transaction failed:", e);
+
+  // A program error that Anchor could not parse still shows up in the logs.
+  const programError = (anchor?.logs ?? [])
+    .map((line) => /Error Message: (.+?)\.?$/.exec(line)?.[1])
+    .find(Boolean);
+  if (programError) return programError;
+
+  if (/blockhash not found|block height exceeded|expired/i.test(message)) {
+    return "The network did not accept the transaction in time. Nothing was charged; please try again.";
+  }
+  // web3.js puts the real reason on the "Message:" line of a failed simulation.
+  const detail = /Message: (.+?)\.?\s*(\n|$)/.exec(message)?.[1];
+  if (detail) return `The network rejected the transaction: ${detail}`;
   if (/user rejected|rejected the request/i.test(message)) return "You cancelled the signature in your wallet.";
   if (/insufficient (lamports|funds)|Attempt to debit an account/i.test(message)) {
     return "This wallet does not have enough devnet SOL for this transaction.";
