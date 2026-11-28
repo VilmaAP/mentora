@@ -20,6 +20,12 @@ const FEATURED_AGENT = process.env.NEXT_PUBLIC_DEMO_AGENT ?? "";
 type Paid = { agent: string; receipt: string; payment: string; price: BN; expertBps: number };
 type Answer = Paid & { question: string; answer: string; sources: number };
 
+/**
+ * The question box starts filled in, so a first-time visitor can pay and ask with one click.
+ * A greyed-out placeholder looked like a typed question and left the button disabled.
+ */
+const EXAMPLE_QUESTION = "A client owes us an invoice that is 4 months overdue. How should I open the conversation?";
+
 const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
 
 export function ClientTab() {
@@ -27,7 +33,7 @@ export function ClientTab() {
   const [agents, setAgents] = useState<AgentRow[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string>(FEATURED_AGENT);
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useState(EXAMPLE_QUESTION);
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
   /** A payment whose question has not been answered yet; it can be retried without paying again. */
@@ -169,11 +175,12 @@ export function ClientTab() {
 
             <label className="mt-4 block text-sm">
               <span className="mb-1 block font-medium">Your question</span>
+              <span className="mb-1 block text-muted">An example is filled in. Edit it or ask your own.</span>
               <textarea
                 value={question}
                 rows={3}
                 maxLength={2000}
-                placeholder="A client owes us an invoice that is 4 months overdue. How should I open the conversation?"
+                placeholder="Type your question for the agent"
                 onChange={(e) => setQuestion(e.target.value)}
                 className="w-full rounded-lg border border-line bg-page px-3 py-2 outline-none focus:border-accent"
               />
