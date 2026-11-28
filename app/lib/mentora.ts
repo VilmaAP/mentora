@@ -1,6 +1,6 @@
 // Client for the Mentora program: addresses, account access and helpers.
 import { AnchorProvider, BN, Program } from "@anchor-lang/core";
-import { Connection, PublicKey } from "@solana/web3.js";
+import { Connection, PublicKey, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import idl from "./mentora.json";
 import type { Mentora } from "./mentora-types";
 
@@ -69,6 +69,30 @@ export const explorerAddress = (key: PublicKey | string) =>
 /** Message the client signs to prove a receipt is theirs. */
 export const receiptMessage = (receipt: string, question: string) =>
   `Mentora\nReceipt: ${receipt}\nQuestion: ${question}`;
+
+/**
+ * Asks the network to execute a transaction without signing or sending it, and throws
+ * with the program's own error if it would fail.
+ *
+ * Wallets refuse to sign a transaction they can see will fail, so this is how the app
+ * shows that the program rejects an action (for example, a company approving its own cut).
+ */
+export async function assertProgramAccepts(
+  connection: Connection,
+  instruction: TransactionInstruction,
+  feePayer: PublicKey,
+): Promise<void> {
+  const transaction = new Transaction().add(instruction);
+  transaction.feePayer = feePayer;
+  transaction.recentBlockhash = (await connection.getLatestBlockhash("confirmed")).blockhash;
+  const { value } = await connection.simulateTransaction(transaction);
+  if (!value.err) return;
+  const reason = (value.logs ?? []).map((line) => /Error Message: (.+?)\.?$/.exec(line)?.[1]).find(Boolean);
+  throw new Error(
+    `${reason ?? "The program rejected this transaction"}. ` +
+      "The Mentora program on devnet rejected it when the transaction was executed in simulation; nothing was signed or charged.",
+  );
+}
 
 /** Turns a failed transaction into a message a person can read. */
 export function errorMessage(e: unknown): string {

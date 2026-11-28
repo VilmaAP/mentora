@@ -4,7 +4,7 @@
 import { BN } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
 import { useEffect, useState } from "react";
-import { pct, sol } from "@/lib/mentora";
+import { assertProgramAccepts, pct, sol } from "@/lib/mentora";
 import { useSession } from "@/lib/session";
 import { Address, Badge, Button, Card, Field, Stat } from "./ui";
 
@@ -196,6 +196,14 @@ function Share({ row }: { row: Row }) {
         .accountsPartial({ signer: publicKey, ...accounts })
         .rpc(),
     );
+  // Checked against the program before any wallet prompt; see the same note in CompanyTab.
+  const approveOwn = (label: string) =>
+    publicKey &&
+    run(label, async () => {
+      const call = program.methods.acceptShareChange().accountsPartial({ signer: publicKey, ...accounts });
+      await assertProgramAccepts(program.provider.connection, await call.instruction(), publicKey);
+      return call.rpc();
+    });
   const reject = (label: string) =>
     publicKey &&
     run(label, () =>
@@ -260,7 +268,7 @@ function Share({ row }: { row: Row }) {
                 <Button
                   variant="danger"
                   disabled={busy}
-                  onClick={() => accept("approve your own proposal without the company")}
+                  onClick={() => approveOwn("approve your own proposal without the company")}
                   title="The program only accepts the company's signature here"
                 >
                   Try to approve it myself

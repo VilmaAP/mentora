@@ -4,7 +4,7 @@
 import { BN } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
 import { useEffect, useState } from "react";
-import { LAMPORTS, agentPda, contributionPda, pct, sha256, sol } from "@/lib/mentora";
+import { LAMPORTS, agentPda, assertProgramAccepts, contributionPda, pct, sha256, sol } from "@/lib/mentora";
 import { useSession } from "@/lib/session";
 import { Address, Badge, Button, Card, Field, Stat } from "./ui";
 
@@ -199,6 +199,15 @@ function ContributionRowView({ agent, contribution }: { agent: AgentRow; contrib
         .accountsPartial({ signer: publicKey, ...accounts })
         .rpc(),
     );
+  // Approving your own proposal is checked against the program before any wallet prompt:
+  // wallets block transactions that will fail, so the rejection would never be visible otherwise.
+  const approveOwn = (label: string) =>
+    publicKey &&
+    run(label, async () => {
+      const call = program.methods.acceptShareChange().accountsPartial({ signer: publicKey, ...accounts });
+      await assertProgramAccepts(program.provider.connection, await call.instruction(), publicKey);
+      return call.rpc();
+    });
   const reject = () =>
     publicKey &&
     run("discard the proposed share change", () =>
@@ -231,7 +240,7 @@ function ContributionRowView({ agent, contribution }: { agent: AgentRow; contrib
               <Button
                 variant="danger"
                 disabled={busy}
-                onClick={() => accept("approve your own proposal without the expert")}
+                onClick={() => approveOwn("approve your own proposal without the expert")}
                 title="The program only accepts the expert's signature here"
               >
                 Try to approve it myself
@@ -247,8 +256,8 @@ function ContributionRowView({ agent, contribution }: { agent: AgentRow; contrib
           </div>
           {proposedByCompany && (
             <p className="mt-2 text-muted">
-              Only the expert can approve a change proposed by the company. Trying it yourself sends a real
-              transaction that the program rejects.
+              Only the expert can approve a change proposed by the company. Trying it yourself asks the program on
+              devnet to execute the approval with your signature, and shows its answer.
             </p>
           )}
         </div>
