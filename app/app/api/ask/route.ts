@@ -17,7 +17,8 @@ const MAX_QUESTION_LENGTH = 2000;
  * Spending guards. The model is paid for by whoever runs this server, and on devnet a
  * question costs the asker nothing real, so the server caps how much it will answer.
  */
-const DAILY_ANSWER_LIMIT = Number(process.env.DAILY_ANSWER_LIMIT ?? 150);
+/** No daily cap unless DAILY_ANSWER_LIMIT is set: during judging, a cap could lock a judge out. */
+const DAILY_ANSWER_LIMIT = Number(process.env.DAILY_ANSWER_LIMIT) || null;
 /** Covers a short answer plus the model's own reasoning; a hard ceiling on the cost of one answer. */
 const MAX_ANSWER_TOKENS = 3000;
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
@@ -83,13 +84,15 @@ export async function POST(request: Request) {
       return fail("This receipt was already used for another question", 409);
     }
 
-    // 5. The server has not reached its daily budget. The receipt stays valid for later.
-    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    if ((await usedReceipts.countSince(dayAgo)) >= DAILY_ANSWER_LIMIT) {
-      return fail(
-        "This demo reached its daily limit of answers. Your receipt is still valid; please try again tomorrow.",
-        429,
-      );
+    // 5. Optional daily budget. The receipt stays valid for later.
+    if (DAILY_ANSWER_LIMIT !== null) {
+      const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      if ((await usedReceipts.countSince(dayAgo)) >= DAILY_ANSWER_LIMIT) {
+        return fail(
+          "This demo reached its daily limit of answers. Your receipt is still valid; please try again tomorrow.",
+          429,
+        );
+      }
     }
 
     // Knowledge of the experts whose contribution is accepted on this agent.
