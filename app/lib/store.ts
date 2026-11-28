@@ -92,6 +92,17 @@ export const usedReceipts = {
     }
     return (await load<UsedReceipt>("used-receipts.json"))[receipt];
   },
+  /** How many answers were given since a moment in time. Used for the daily spending cap. */
+  async countSince(sinceIso: string): Promise<number> {
+    if (useSupabase) {
+      const rows = await supabase<unknown[]>(
+        `used_receipts?at=gte.${encodeURIComponent(sinceIso)}&select=receipt&limit=5000`,
+      );
+      return rows.length;
+    }
+    const all = await load<UsedReceipt>("used-receipts.json");
+    return Object.values(all).filter((r) => r.at >= sinceIso).length;
+  },
   /** Returns false if the receipt was already recorded (someone else got there first). */
   async add(receipt: string, value: UsedReceipt): Promise<boolean> {
     if (useSupabase) {

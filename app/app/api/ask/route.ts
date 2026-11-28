@@ -13,6 +13,13 @@ import { knowledge, usedReceipts } from "@/lib/store";
 export const maxDuration = 120;
 
 const MAX_QUESTION_LENGTH = 2000;
+/**
+ * Spending guards. The model is paid for by whoever runs this server, and on devnet a
+ * question costs the asker nothing real, so the server caps how much it will answer.
+ */
+const DAILY_ANSWER_LIMIT = Number(process.env.DAILY_ANSWER_LIMIT ?? 150);
+/** Covers a short answer plus the model's own reasoning; a hard ceiling on the cost of one answer. */
+const MAX_ANSWER_TOKENS = 3000;
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
 function signedBy(owner: PublicKey, message: string, signatureBase64: string): boolean {
@@ -76,6 +83,15 @@ export async function POST(request: Request) {
       return fail("This receipt was already used for another question", 409);
     }
 
+    // 5. The server has not reached its daily budget. The receipt stays valid for later.
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    if ((await usedReceipts.countSince(dayAgo)) >= DAILY_ANSWER_LIMIT) {
+      return fail(
+        "This demo reached its daily limit of answers. Your receipt is still valid; please try again tomorrow.",
+        429,
+      );
+    }
+
     // Knowledge of the experts whose contribution is accepted on this agent.
     const agentAccount = await program.account.agent.fetch(agentKey);
     const contributions = await program.account.contribution.all([
@@ -100,13 +116,16 @@ export async function POST(request: Request) {
     const client = new Anthropic();
     const response = await client.beta.messages.create({
       model: "claude-opus-5-5",
-      max_tokens: 16000,
+      max_tokens: MAX_ANSWER_TOKENS,
       output_config: { effort: "low" },
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       system,
       messages: [{ role: "user", content: question }],
     });
+    if (response.stop_reason === "max_tokens") {
+      return fail("The answer was too long for this demo. Your receipt is still valid; try a more specific question.", 422);
+    }
     if (response.stop_reason === "refusal") {
       return fail("The model declined to answer this question. Your receipt is still valid; try another question.", 422);
     }
