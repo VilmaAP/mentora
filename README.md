@@ -1,120 +1,120 @@
 # Mentora
 
-Regalías en Solana para quien le enseña a un agente de IA: la experta aporta su conocimiento, cobra un porcentaje de cada uso pagado y ese porcentaje no se puede cambiar sin su firma.
+Royalties on Solana for the people who teach AI agents: an expert contributes her knowledge, earns a percentage of every paid use, and that percentage cannot be changed without her signature.
 
-- **Demo en vivo:** _pendiente_
-- **Video:** _pendiente_
-- **Programa en devnet:** [`DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp`](https://explorer.solana.com/address/DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp?cluster=devnet) (con IDL publicado en la cadena)
+- **Live demo:** _pending_
+- **Video:** _pending_
+- **Program on devnet:** [`DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp`](https://explorer.solana.com/address/DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp?cluster=devnet) (IDL published on-chain)
 
-> Proyecto del Dev3pack Global Hackathon (27 al 29 de noviembre de 2026), track principal de Solana. Este README se completa al cerrar cada etapa de construcción.
+> Built for the Dev3pack Global Hackathon (November 27–29, 2026), Solana main track. This README is updated at the end of every build stage.
 
-## Probarlo en un minuto
+## Try it in one minute
 
-_Pendiente: se completa cuando la demo esté publicada._
+_Pending: completed once the demo is live._
 
-1. Abrir la demo.
-2. Pulsar **Probar sin billetera**.
-3. Escribir una pregunta y pulsar **Pagar y preguntar**.
-4. Ver la respuesta, el recibo en el explorador y cuánto recibió la experta.
+1. Open the demo.
+2. Click **Try without a wallet**.
+3. Type a question and click **Pay and ask**.
+4. See the answer, the receipt on the explorer, and how much the expert earned.
 
-No hace falta instalar una billetera ni conseguir SOL.
+No wallet install and no SOL required.
 
-## El problema y por qué lo conozco
+## The problem, and why I know it
 
-_Pendiente._
+_Pending._
 
-## Por qué necesita blockchain
+## Why this needs a blockchain
 
-El acuerdo entre la empresa y la experta tiene un desequilibrio: la empresa opera el agente, cobra y lleva las cuentas. Con un contrato o una base de datos, la experta depende de que la empresa informe bien los usos y pague. El programa quita esa dependencia:
+The deal between a company and an expert is lopsided: the company runs the agent, collects the money and keeps the books. With a contract or a database, the expert depends on the company reporting usage honestly and paying. The program removes that dependency:
 
-- **El reparto ocurre en el mismo pago.** El cliente le paga al programa, no a la empresa. La parte de la experta queda separada en esa transacción y la empresa nunca puede retirarla.
-- **El porcentaje no se cambia con una sola firma.** Una parte propone y la otra acepta. Si la empresa propone una rebaja e intenta aprobarla ella misma, el programa rechaza la transacción.
-- **Cada uso deja un recibo público.** La experta puede contar los usos pagados sin pedirle nada a la empresa.
-- **La participación es de la experta.** Puede cederla a otra billetera sin permiso de la empresa.
+- **The split happens inside the payment.** The client pays the program, not the company. The expert's share is set aside in that same transaction and the company can never withdraw it.
+- **One signature cannot change the percentage.** One party proposes and the other accepts. If the company proposes a cut and tries to approve it itself, the program rejects the transaction.
+- **Every use leaves a public receipt.** The expert can count paid uses without asking the company for anything.
+- **The share belongs to the expert.** She can transfer it to another wallet without the company's permission.
 
-## Diagrama de la app
+## App diagram
 
 ```mermaid
 flowchart LR
-    E[Empresa] -->|publica agente, propone aporte| W[Web Next.js]
-    X[Experta] -->|acepta, retira, cede| W
-    C[Cliente] -->|paga y pregunta| W
-    W -->|transacciones firmadas| P[(Programa Mentora en Solana)]
-    W -->|recibo + pregunta firmada| S[Servicio del agente]
-    S -->|verifica el recibo| P
-    S -->|conocimiento aceptado + pregunta| M[Modelo de lenguaje]
-    P --- A[Cuenta Agent: fondos y acumulador]
-    P --- K[Cuenta Contribution: porcentaje de la experta]
-    P --- R[Cuenta Receipt: un uso pagado]
+    E[Company] -->|publishes agent, proposes contribution| W[Next.js web app]
+    X[Expert] -->|accepts, claims, transfers| W
+    C[Client] -->|pays and asks| W
+    W -->|signed transactions| P[(Mentora program on Solana)]
+    W -->|receipt + signed question| S[Agent service]
+    S -->|verifies the receipt| P
+    S -->|accepted knowledge + question| M[Language model]
+    P --- A[Agent account: funds and accumulator]
+    P --- K[Contribution account: the expert's percentage]
+    P --- R[Receipt account: one paid use]
 ```
 
-Recorrido de un pago:
+How a payment flows:
 
 ```mermaid
 sequenceDiagram
-    participant C as Cliente
-    participant P as Programa
-    participant S as Servicio del agente
-    participant X as Experta
-    C->>P: pay_use (precio completo)
-    P->>P: separa la parte de las expertas y crea el recibo
-    C->>S: pregunta + recibo + firma
-    S->>P: lee el recibo
-    S-->>C: respuesta
+    participant C as Client
+    participant P as Program
+    participant S as Agent service
+    participant X as Expert
+    C->>P: pay_use (full price)
+    P->>P: sets aside the experts' share and creates the receipt
+    C->>S: question + receipt + signature
+    S->>P: reads the receipt
+    S-->>C: answer
     X->>P: claim_expert
-    P-->>X: regalías acumuladas
+    P-->>X: accumulated royalties
 ```
 
-## Integración con Solana
+## Solana integration
 
-Programa propio en Rust con Anchor 1.1.2, en `programs/mentora/`. La columna de la web se completa al construir cada pantalla.
+Custom Rust program built with Anchor 1.1.2, in `programs/mentora/`. The web column is filled in as each screen is built.
 
-| Instrucción | Firma | Qué hace | Archivo del programa | Archivo de la web que la llama |
+| Instruction | Signer | What it does | Program file | Web file that calls it |
 |---|---|---|---|---|
-| `register_agent` | empresa | Publica un agente con su precio por uso | `programs/mentora/src/instructions/agent.rs` | _pendiente_ |
-| `propose_contribution` | empresa | Propone el aporte de una experta con su porcentaje y la huella del conocimiento | `programs/mentora/src/instructions/contribution.rs` | _pendiente_ |
-| `accept_contribution` | experta | Activa el aporte; desde ahí cobra | `programs/mentora/src/instructions/contribution.rs` | _pendiente_ |
-| `pay_use` | cliente | Cobra el precio, reparte y crea el recibo | `programs/mentora/src/instructions/usage.rs` | _pendiente_ |
-| `claim_expert` | experta | Liquida y retira sus regalías | `programs/mentora/src/instructions/claim.rs` | _pendiente_ |
-| `claim_company` | empresa | Retira la parte de la empresa | `programs/mentora/src/instructions/claim.rs` | _pendiente_ |
-| `propose_share_change` | empresa o experta | Propone un porcentaje nuevo; no cambia nada todavía | `programs/mentora/src/instructions/contribution.rs` | _pendiente_ |
-| `accept_share_change` | la otra parte | Liquida lo ganado y aplica el porcentaje propuesto | `programs/mentora/src/instructions/contribution.rs` | _pendiente_ |
-| `reject_share_change` | empresa o experta | Descarta la propuesta | `programs/mentora/src/instructions/contribution.rs` | _pendiente_ |
-| `transfer_share` | experta | Cede la participación a otra billetera | `programs/mentora/src/instructions/contribution.rs` | _pendiente_ |
+| `register_agent` | company | Publishes an agent with its price per use | `programs/mentora/src/instructions/agent.rs` | _pending_ |
+| `propose_contribution` | company | Proposes an expert's contribution with her percentage and the hash of the knowledge | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
+| `accept_contribution` | expert | Activates the contribution; she earns from this point on | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
+| `pay_use` | client | Charges the price, splits it and creates the receipt | `programs/mentora/src/instructions/usage.rs` | _pending_ |
+| `claim_expert` | expert | Settles and withdraws her royalties | `programs/mentora/src/instructions/claim.rs` | _pending_ |
+| `claim_company` | company | Withdraws the company's share | `programs/mentora/src/instructions/claim.rs` | _pending_ |
+| `propose_share_change` | company or expert | Proposes a new percentage; nothing changes yet | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
+| `accept_share_change` | the other party | Settles what was earned and applies the proposed percentage | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
+| `reject_share_change` | company or expert | Discards the proposal | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
+| `transfer_share` | expert | Transfers the share to another wallet | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
 
-El recorrido completo contra devnet está en `app/scripts/devnet-demo.mjs`: publica un agente, propone y acepta un aporte de 30 %, hace dos pagos, intenta una rebaja que el programa rechaza y retira las regalías.
+The full flow against devnet lives in `app/scripts/devnet-demo.mjs`: it publishes an agent, proposes and accepts a 30% contribution, makes two payments, attempts a cut that the program rejects, and claims the royalties.
 
-### Cómo se reparte un pago
+### How a payment is split
 
-Repartir a cada experta en cada pago obligaría a pasar todas sus cuentas en la transacción. El programa usa un acumulador (`acc_per_bps` en la cuenta `Agent`): cada pago suma lo ganado por punto base, y cada aporte liquida la diferencia desde su última liquidación. Así el costo de un pago no depende de cuántas expertas haya. La lógica está en `programs/mentora/src/instructions/usage.rs` y en `Contribution::settle` (`programs/mentora/src/state.rs`).
+Paying every expert on every payment would require passing all their accounts in the transaction. The program uses an accumulator instead (`acc_per_bps` in the `Agent` account): each payment adds the amount earned per basis point, and each contribution settles the difference since its last settlement. The cost of a payment does not depend on how many experts there are. The logic is in `programs/mentora/src/instructions/usage.rs` and in `Contribution::settle` (`programs/mentora/src/state.rs`).
 
-## Cuentas del programa
+## Program accounts
 
-Definidas en `programs/mentora/src/state.rs`.
+Defined in `programs/mentora/src/state.rs`.
 
-| Cuenta | Dirección derivada de | Qué guarda |
+| Account | Address derived from | What it stores |
 |---|---|---|
-| `Agent` | `"agent"`, empresa, `agent_id` (u64 LE) | Precio, suma de porcentajes de expertas, usos, recaudación, saldo de la empresa y acumulador. También custodia los fondos pagados |
-| `Contribution` | `"contribution"`, agente, índice (u16 LE) | Experta, huella SHA-256 del conocimiento, porcentaje vigente, propuesta de cambio pendiente y regalías |
-| `Receipt` | `"receipt"`, agente, número de uso (u64 LE) | Quién pagó, cuánto y cuándo |
+| `Agent` | `"agent"`, company, `agent_id` (u64 LE) | Price, sum of expert percentages, uses, revenue, company balance and accumulator. It also holds the funds paid |
+| `Contribution` | `"contribution"`, agent, index (u16 LE) | Expert, SHA-256 hash of the knowledge, current percentage, pending change proposal and royalties |
+| `Receipt` | `"receipt"`, agent, use number (u64 LE) | Who paid, how much and when |
 
-Los porcentajes se guardan en puntos base (3000 = 30 %). El texto del conocimiento no va en la cadena; solo su huella.
+Percentages are stored in basis points (3000 = 30%). The knowledge text is not stored on-chain; only its hash is.
 
-## Pruebas
+## Tests
 
-Pruebas en Rust con `litesvm`, en `programs/mentora/tests/test_mentora.rs`.
+Rust tests with `litesvm`, in `programs/mentora/tests/test_mentora.rs`.
 
 ```bash
 anchor build
 cargo test
 ```
 
-- `flujo_completo_de_regalias`: pago sin expertas, aporte sin aceptar que no cobra, aceptación solo con la firma de la experta, reparto 70/30, rebaja que la empresa no puede aprobar sola, cambio de porcentaje con acuerdo de ambas partes, segunda experta, tope de 100 %, cesión, retiros y saldo final de la cuenta del agente igual a su renta mínima.
-- `un_tercero_no_puede_cobrar_ni_ceder`: un tercero no puede proponer aportes, cobrar regalías, ceder una participación ni retirar la parte de la empresa.
+- `flujo_completo_de_regalias` (full royalty flow): payment with no experts, an unaccepted contribution that earns nothing, acceptance only with the expert's signature, 70/30 split, a cut the company cannot approve alone, a percentage change agreed by both parties, a second expert, the 100% cap, share transfer, claims, and a final agent account balance equal to its rent-exempt minimum.
+- `un_tercero_no_puede_cobrar_ni_ceder` (a third party cannot claim or transfer): a third party cannot propose contributions, claim royalties, transfer a share or withdraw the company's share.
 
-## Instalación local
+## Local setup
 
-Requisitos: Rust, Solana CLI 3.1, Anchor 1.1.2 y Node 24.
+Requirements: Rust, Solana CLI 3.1, Anchor 1.1.2 and Node 24.
 
 ```bash
 anchor build
@@ -122,21 +122,21 @@ cargo test
 
 cd app
 npm install
-node scripts/devnet-demo.mjs   # recorrido contra devnet; usa la billetera local como empresa
+node scripts/devnet-demo.mjs   # full flow against devnet; uses the local wallet as the company
 ```
 
-_Pendiente: aplicación web y variables de entorno._
+_Pending: web app and environment variables._
 
-## Qué existía antes del hackathon y qué se construyó durante él
+## What existed before the hackathon and what was built during it
 
-**Antes (práctica, 23 al 25 de noviembre):** una primera versión del programa (las diez instrucciones y sus pruebas), desplegada en devnet con otro identificador, y el script de recorrido. Sirvió para validar el diseño.
+**Before (practice, November 23–25):** a first version of the program (the ten instructions and their tests), deployed to devnet under a different program ID, and the flow script. It validated the design.
 
-**Durante el hackathon:** repositorio, billeteras e identificador de programa nuevos; el programa portado y desplegado de nuevo en devnet con su IDL; _pendiente: aplicación web, servicio del agente, modo "Probar sin billetera" y demo publicada._
+**During the hackathon:** new repository, wallets and program ID; the program ported and redeployed to devnet with its IDL; _pending: web app, agent service, "Try without a wallet" mode and live demo._
 
-## Límites conocidos y trabajo futuro
+## Known limits and future work
 
-- El pago y la consulta ocurren en pasos separados. El servicio del agente comprueba el recibo; si la empresa lo modificara para atender sin recibo, esos usos no pagarían.
-- El programa protege el reparto de lo que se paga; no obliga a la empresa a seguir operando el agente.
-- La división entera deja como máximo unos pocos lamports sin asignar por pago, que quedan en la cuenta del agente.
-- Un aporte propuesto y nunca aceptado no se puede cerrar.
-- Todo corre en devnet. El programa no está auditado.
+- Payment and question happen in separate steps. The agent service checks the receipt; if the company modified it to answer without a receipt, those uses would not pay.
+- The program protects the split of what is paid; it does not force the company to keep running the agent.
+- Integer division leaves at most a few lamports unassigned per payment; they stay in the agent account.
+- A contribution that is proposed and never accepted cannot be closed.
+- Everything runs on devnet. The program has not been audited.
