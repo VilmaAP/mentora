@@ -19,7 +19,17 @@ No wallet install and no SOL required.
 
 ## The problem, and why I know it
 
-_Pending._
+The CEO of a mid-sized company decides to deploy an AI agent to handle customer questions. The model is the easy part. What the agent needs is the judgment of the one person who has done that job for fifteen years.
+
+That person says no. Not openly: she is busy, the documents come late, the answers are vague. She has understood the deal better than the CEO has. She is being asked to hand over what makes her valuable, once, for nothing, to a system that will use it every day without her.
+
+The CEO cannot fix this with a bonus. A bonus is paid once, and the agent earns for years. He cannot fix it with a promise of a percentage either, because the company controls the numbers, and she knows it.
+
+So the project stalls, or ships with shallow knowledge. The company loses the agent it wanted, and the expert loses nothing she had, but gains nothing either.
+
+Mentora gives that CEO something he can actually offer: a share of every paid use, enforced by a program neither side controls, that he cannot lower without her signature.
+
+_I implement AI agents for companies. This is the conversation I keep running into._
 
 ## Why this needs a blockchain
 
