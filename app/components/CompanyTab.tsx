@@ -12,6 +12,19 @@ type Program = ReturnType<typeof useSession>["program"];
 type AgentRow = Awaited<ReturnType<Program["account"]["agent"]["all"]>>[number];
 type ContributionRow = Awaited<ReturnType<Program["account"]["contribution"]["all"]>>[number];
 
+const PRECISION = new BN("1000000000000");
+
+/**
+ * Everything an expert has earned so far. `total_earned` on-chain only grows when the
+ * contribution is settled (on a claim or a share change), so what accrued since then is added here.
+ */
+function earnedSoFar(agent: AgentRow, contribution: ContributionRow): BN {
+  const c = contribution.account;
+  if (!c.accepted) return new BN(0);
+  const accrued = new BN(c.bps).mul(agent.account.accPerBps.sub(c.accSnapshot)).div(PRECISION);
+  return c.totalEarned.add(accrued);
+}
+
 export function CompanyTab() {
   const { program, publicKey, version } = useSession();
   const [agents, setAgents] = useState<AgentRow[] | null>(null);
@@ -225,7 +238,7 @@ function ContributionRowView({ agent, contribution }: { agent: AgentRow; contrib
         </span>
         <span className="font-semibold tabular-nums">{pct(c.bps)}</span>
         {c.accepted ? <Badge tone="ok">Accepted</Badge> : <Badge tone="wait">Waiting for the expert</Badge>}
-        {c.accepted && <span className="text-muted">Earned {sol(c.totalEarned)} SOL</span>}
+        {c.accepted && <span className="text-muted">Earned {sol(earnedSoFar(agent, contribution))} SOL</span>}
       </div>
 
       {hasProposal && (
