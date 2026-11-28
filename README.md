@@ -2,7 +2,7 @@
 
 Royalties on Solana for the people who teach AI agents: an expert contributes her knowledge, earns a percentage of every paid use, and that percentage cannot be changed without her signature.
 
-- **Live demo:** https://mentora-blush-mu.vercel.app
+- **Live demo:** https://mentora-sol.vercel.app
 - **Video:** _pending_
 - **Program on devnet:** [`DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp`](https://explorer.solana.com/address/DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp?cluster=devnet) (IDL published on-chain)
 
@@ -10,7 +10,7 @@ Royalties on Solana for the people who teach AI agents: an expert contributes he
 
 ## Try it in one minute
 
-1. Open https://mentora-blush-mu.vercel.app. It opens on the **Client** tab with a demo agent already published, whose expert accepted a 30% share.
+1. Open https://mentora-sol.vercel.app. It opens on the **Client** tab with a demo agent already published, whose expert accepted a 30% share.
 2. Click **Try without a wallet**. The app creates a throwaway account in your browser and funds it with devnet SOL.
 3. Type a question (the demo agent knows how to negotiate overdue debts) and click **Pay 0.005 SOL and ask**.
 4. Read the answer. Below it you see how the program split your payment between the expert and the company, with links to the payment and the receipt on Solana Explorer.
