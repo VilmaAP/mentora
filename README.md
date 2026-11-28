@@ -2,7 +2,7 @@
 
 Royalties on Solana for the people who teach AI agents: an expert contributes her knowledge, earns a percentage of every paid use, and that percentage cannot be changed without her signature.
 
-- **Live demo:** _pending_
+- **Live demo:** https://mentora-blush-mu.vercel.app
 - **Video:** _pending_
 - **Program on devnet:** [`DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp`](https://explorer.solana.com/address/DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp?cluster=devnet) (IDL published on-chain)
 
@@ -10,12 +10,10 @@ Royalties on Solana for the people who teach AI agents: an expert contributes he
 
 ## Try it in one minute
 
-_Pending: completed once the demo is live._
-
-1. Open the demo.
-2. Click **Try without a wallet**.
-3. Type a question and click **Pay and ask**.
-4. See the answer, the receipt on the explorer, and how much the expert earned.
+1. Open https://mentora-blush-mu.vercel.app. It opens on the **Client** tab with a demo agent already published, whose expert accepted a 30% share.
+2. Click **Try without a wallet**. The app creates a throwaway account in your browser and funds it with devnet SOL.
+3. Type a question (the demo agent knows how to negotiate overdue debts) and click **Pay 0.005 SOL and ask**.
+4. Read the answer. Below it you see how the program split your payment between the expert and the company, with links to the payment and the receipt on Solana Explorer.
 
 No wallet install and no SOL required.
 
@@ -159,7 +157,7 @@ node scripts/check-ask.mjs <agent address>         # faucet -> pay_use on devnet
 
 **Before (practice, November 23–25):** a first version of the program (the ten instructions and their tests), deployed to devnet under a different program ID, and the flow script. It validated the design.
 
-**During the hackathon:** new repository, wallets and program ID; the program ported and redeployed to devnet with its IDL; the web app (wallet connection and the Company, Expert and Client tabs), the agent service and the "Try without a wallet" mode; _pending: live demo._
+**During the hackathon:** new repository, wallets and program ID; the program ported and redeployed to devnet with its IDL; the web app (wallet connection and the Company, Expert and Client tabs), the agent service and the "Try without a wallet" mode, and the live demo on Vercel.
 
 ## Known limits and future work
 
