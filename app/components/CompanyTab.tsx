@@ -299,24 +299,28 @@ function ProposeContribution({ agent }: { agent: AgentRow }) {
     if (!publicKey || !expertKey || !valid) return;
     setNote(null);
     const text = knowledge.trim();
-    const hash = await sha256(text);
-    // The contribution address depends on how many contributions the agent has right now.
-    const fresh = await program.account.agent.fetch(agent.publicKey);
-    const contribution = contributionPda(agent.publicKey, fresh.contributionsCount);
+    let contribution: PublicKey | null = null;
 
-    const done = await run(`propose a ${pct(bps)} share to the expert`, () =>
-      program.methods
+    // Everything that can fail runs inside `run`, so the person always sees why.
+    const done = await run(`propose a ${pct(bps)} share to the expert`, async () => {
+      const hash = await sha256(text);
+      // The contribution address depends on how many contributions the agent has right now.
+      const fresh = await program.account.agent.fetch(agent.publicKey);
+      const address = contributionPda(agent.publicKey, fresh.contributionsCount);
+      contribution = address;
+      return program.methods
         .proposeContribution(expertKey, hash, bps)
-        .accountsPartial({ company: publicKey, agent: agent.publicKey, contribution })
-        .rpc(),
-    );
-    if (!done) return;
+        .accountsPartial({ company: publicKey, agent: agent.publicKey, contribution: address })
+        .rpc();
+    });
+    if (!done || !contribution) return;
+    const contributionAddress = (contribution as PublicKey).toBase58();
 
     // The text stays off-chain; the server only stores it if it matches the on-chain hash.
     const response = await fetch("/api/knowledge", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ contribution: contribution.toBase58(), text }),
+      body: JSON.stringify({ contribution: contributionAddress, text }),
     });
     if (response.ok) {
       setExpert("");

@@ -86,14 +86,18 @@ export function TxBanner() {
   if (!tx) return null;
   const tone =
     tx.phase === "confirmed"
-      ? "border-ok/40 bg-ok/10"
+      ? "border-ok bg-surface"
       : tx.phase === "rejected"
-        ? "border-danger/40 bg-danger/10"
+        ? "border-danger bg-surface"
         : "border-line bg-surface";
+  const titleTone = tx.phase === "confirmed" ? "text-ok" : tx.phase === "rejected" ? "text-danger" : "";
   return (
-    <div role="status" className={`flex items-start justify-between gap-4 rounded-xl border p-4 text-sm ${tone}`}>
+    <div
+      role="status"
+      className={`fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl items-start justify-between gap-4 rounded-xl border p-4 text-sm shadow-lg backdrop-blur ${tone}`}
+    >
       <div>
-        <div className="font-medium">
+        <div className={`font-semibold ${titleTone}`}>
           {tx.phase === "sending" && `Sending: ${tx.label}…`}
           {tx.phase === "confirmed" && `Confirmed: ${tx.label}`}
           {tx.phase === "rejected" && `Rejected: ${tx.label}`}

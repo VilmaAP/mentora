@@ -59,8 +59,8 @@ export function App() {
         ))}
       </nav>
 
-      <main className="mt-5 space-y-5">
-        <TxBanner />
+      <TxBanner />
+      <main className="mt-5 space-y-5 pb-28">
         {tab === "Company" && <CompanyTab />}
         {tab === "Expert" && (
           <Card title="Expert" hint="Under construction.">
