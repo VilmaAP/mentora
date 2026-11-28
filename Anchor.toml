@@ -17,3 +17,6 @@ wallet = "~/.config/solana/mentora-deploy.json"
 test = "cargo test"
 
 [hooks]
+
+[programs.devnet]
+mentora = "DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp"

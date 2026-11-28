@@ -11,15 +11,66 @@ pub use state::*;
 
 declare_id!("DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp");
 
+/// Mentora: regalías para quien le enseñó a la IA.
+/// Cada pago por usar un agente se reparte solo entre la empresa y los expertos
+/// que aportaron el conocimiento, y el porcentaje de un experto no se puede
+/// cambiar sin su firma.
 #[program]
 pub mod mentora {
     use super::*;
 
-    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
-        crate::instructions::initialize::handle_initialize(ctx)
+    pub fn register_agent(
+        ctx: Context<RegisterAgent>,
+        agent_id: u64,
+        name: String,
+        price_lamports: u64,
+    ) -> Result<()> {
+        crate::instructions::agent::handle_register_agent(ctx, agent_id, name, price_lamports)
     }
 
-    pub fn increment(ctx: Context<Increment>) -> Result<()> {
-        crate::instructions::increment::handle_increment(ctx)
+    pub fn propose_contribution(
+        ctx: Context<ProposeContribution>,
+        expert: Pubkey,
+        knowledge_hash: [u8; 32],
+        bps: u16,
+    ) -> Result<()> {
+        crate::instructions::contribution::handle_propose_contribution(
+            ctx,
+            expert,
+            knowledge_hash,
+            bps,
+        )
+    }
+
+    pub fn accept_contribution(ctx: Context<AcceptContribution>) -> Result<()> {
+        crate::instructions::contribution::handle_accept_contribution(ctx)
+    }
+
+    pub fn propose_share_change(ctx: Context<ProposeShareChange>, new_bps: u16) -> Result<()> {
+        crate::instructions::contribution::handle_propose_share_change(ctx, new_bps)
+    }
+
+    pub fn accept_share_change(ctx: Context<ResolveShareChange>) -> Result<()> {
+        crate::instructions::contribution::handle_accept_share_change(ctx)
+    }
+
+    pub fn reject_share_change(ctx: Context<ResolveShareChange>) -> Result<()> {
+        crate::instructions::contribution::handle_reject_share_change(ctx)
+    }
+
+    pub fn transfer_share(ctx: Context<TransferShare>, new_expert: Pubkey) -> Result<()> {
+        crate::instructions::contribution::handle_transfer_share(ctx, new_expert)
+    }
+
+    pub fn pay_use(ctx: Context<PayUse>) -> Result<()> {
+        crate::instructions::usage::handle_pay_use(ctx)
+    }
+
+    pub fn claim_expert(ctx: Context<ClaimExpert>) -> Result<()> {
+        crate::instructions::claim::handle_claim_expert(ctx)
+    }
+
+    pub fn claim_company(ctx: Context<ClaimCompany>) -> Result<()> {
+        crate::instructions::claim::handle_claim_company(ctx)
     }
 }

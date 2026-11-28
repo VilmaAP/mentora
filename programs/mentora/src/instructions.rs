@@ -1,5 +1,9 @@
-pub mod initialize;
-pub mod increment;
+pub mod agent;
+pub mod claim;
+pub mod contribution;
+pub mod usage;
 
-pub use initialize::*;
-pub use increment::*;
+pub use agent::*;
+pub use claim::*;
+pub use contribution::*;
+pub use usage::*;

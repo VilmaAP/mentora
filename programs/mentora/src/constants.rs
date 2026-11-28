@@ -1,10 +1,17 @@
 use anchor_lang::prelude::*;
 
 #[constant]
-pub const COUNTER_SEED: &[u8] = b"counter";
+pub const AGENT_SEED: &[u8] = b"agent";
 
 #[constant]
-pub const HELLO_WORLD_LAMPORTS: u64 = 1;
+pub const CONTRIBUTION_SEED: &[u8] = b"contribution";
 
 #[constant]
-pub const MAX_COUNT: u64 = 10;
+pub const RECEIPT_SEED: &[u8] = b"receipt";
+
+/// 10000 puntos base = 100 %.
+#[constant]
+pub const BPS_DENOMINATOR: u16 = 10_000;
+
+/// Escala del acumulador de regalías, para no perder decimales.
+pub const PRECISION: u128 = 1_000_000_000_000;
