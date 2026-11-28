@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  --page: #f6f5f1;
+  --surface: #ffffff;
+  --line: #e2dfd6;
+  --ink: #1c1b18;
+  --muted: #6b675d;
+  --accent: #5b3fd6;
+  --accent-strong: #4a31b8;
+  --ok: #17794a;
+  --wait: #a35c00;
+  --danger: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121110;
+    --surface: #1c1b19;
+    --line: #34322d;
+    --ink: #efede6;
+    --muted: #a19d92;
+    --accent: #a594ff;
+    --accent-strong: #8f7bf5;
+    --ok: #5fd39a;
+    --wait: #f0b35a;
+    --danger: #ff8a80;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-ok: var(--ok);
+  --color-wait: var(--wait);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* The primary button keeps dark text on the lighter accent used in dark mode. */
+  .bg-accent.text-white {
+    color: #14121f;
+  }
+}

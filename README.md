@@ -71,15 +71,15 @@ Custom Rust program built with Anchor 1.1.2, in `programs/mentora/`. The web col
 
 | Instruction | Signer | What it does | Program file | Web file that calls it |
 |---|---|---|---|---|
-| `register_agent` | company | Publishes an agent with its price per use | `programs/mentora/src/instructions/agent.rs` | _pending_ |
-| `propose_contribution` | company | Proposes an expert's contribution with her percentage and the hash of the knowledge | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
+| `register_agent` | company | Publishes an agent with its price per use | `programs/mentora/src/instructions/agent.rs` | `app/components/CompanyTab.tsx` |
+| `propose_contribution` | company | Proposes an expert's contribution with her percentage and the hash of the knowledge | `programs/mentora/src/instructions/contribution.rs` | `app/components/CompanyTab.tsx` |
 | `accept_contribution` | expert | Activates the contribution; she earns from this point on | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
 | `pay_use` | client | Charges the price, splits it and creates the receipt | `programs/mentora/src/instructions/usage.rs` | _pending_ |
 | `claim_expert` | expert | Settles and withdraws her royalties | `programs/mentora/src/instructions/claim.rs` | _pending_ |
-| `claim_company` | company | Withdraws the company's share | `programs/mentora/src/instructions/claim.rs` | _pending_ |
-| `propose_share_change` | company or expert | Proposes a new percentage; nothing changes yet | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
-| `accept_share_change` | the other party | Settles what was earned and applies the proposed percentage | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
-| `reject_share_change` | company or expert | Discards the proposal | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
+| `claim_company` | company | Withdraws the company's share | `programs/mentora/src/instructions/claim.rs` | `app/components/CompanyTab.tsx` |
+| `propose_share_change` | company or expert | Proposes a new percentage; nothing changes yet | `programs/mentora/src/instructions/contribution.rs` | `app/components/CompanyTab.tsx` |
+| `accept_share_change` | the other party | Settles what was earned and applies the proposed percentage | `programs/mentora/src/instructions/contribution.rs` | `app/components/CompanyTab.tsx` |
+| `reject_share_change` | company or expert | Discards the proposal | `programs/mentora/src/instructions/contribution.rs` | `app/components/CompanyTab.tsx` |
 | `transfer_share` | expert | Transfers the share to another wallet | `programs/mentora/src/instructions/contribution.rs` | _pending_ |
 
 The full flow against devnet lives in `app/scripts/devnet-demo.mjs`: it publishes an agent, proposes and accepts a 30% contribution, makes two payments, attempts a cut that the program rejects, and claims the royalties.
@@ -125,13 +125,22 @@ npm install
 node scripts/devnet-demo.mjs   # full flow against devnet; uses the local wallet as the company
 ```
 
-_Pending: web app and environment variables._
+```bash
+cd app
+npm run dev   # web app on http://localhost:3000, talking to devnet
+```
+
+| Variable | Where | Use |
+|---|---|---|
+| `NEXT_PUBLIC_RPC_URL` | Browser and server | Optional. Defaults to `https://api.devnet.solana.com` |
+
+_Pending: agent service variables._
 
 ## What existed before the hackathon and what was built during it
 
 **Before (practice, November 23–25):** a first version of the program (the ten instructions and their tests), deployed to devnet under a different program ID, and the flow script. It validated the design.
 
-**During the hackathon:** new repository, wallets and program ID; the program ported and redeployed to devnet with its IDL; _pending: web app, agent service, "Try without a wallet" mode and live demo._
+**During the hackathon:** new repository, wallets and program ID; the program ported and redeployed to devnet with its IDL; the web app (wallet connection and Company tab so far); _pending: Expert and Client tabs, agent service, "Try without a wallet" mode and live demo._
 
 ## Known limits and future work
 

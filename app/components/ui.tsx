@@ -1,0 +1,121 @@
+"use client";
+
+// Small shared pieces of the interface.
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
+import { explorerAddress, explorerTx, short } from "@/lib/mentora";
+import { useSession } from "@/lib/session";
+
+export function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-line bg-surface p-5">
+      <h2 className="text-base font-semibold">{title}</h2>
+      {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" };
+
+export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
+  const styles = {
+    primary: "bg-accent text-white hover:bg-accent-strong",
+    secondary: "border border-line bg-surface hover:bg-page",
+    danger: "border border-danger/40 text-danger hover:bg-danger/10",
+  }[variant];
+  return (
+    <button
+      {...props}
+      className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
+    />
+  );
+}
+
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; suffix?: string };
+
+export function Field({ label, suffix, className = "", ...props }: FieldProps) {
+  return (
+    <label className={`block text-sm ${className}`}>
+      <span className="mb-1 block font-medium">{label}</span>
+      <span className="flex items-center gap-2">
+        <input
+          {...props}
+          className="w-full rounded-lg border border-line bg-page px-3 py-2 outline-none focus:border-accent"
+        />
+        {suffix && <span className="shrink-0 text-muted">{suffix}</span>}
+      </span>
+    </label>
+  );
+}
+
+export function Stat({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div>
+      <div className="text-xs uppercase tracking-wide text-muted">{label}</div>
+      <div className="mt-0.5 font-medium tabular-nums">{value}</div>
+    </div>
+  );
+}
+
+export function Address({ value }: { value: { toString(): string } }) {
+  return (
+    <a
+      href={explorerAddress(value.toString())}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={value.toString()}
+      className="font-mono text-sm underline decoration-line underline-offset-2 hover:decoration-accent"
+    >
+      {short(value.toString())}
+    </a>
+  );
+}
+
+export function Badge({ tone, children }: { tone: "ok" | "wait" | "info"; children: ReactNode }) {
+  const styles = {
+    ok: "bg-ok/15 text-ok",
+    wait: "bg-wait/15 text-wait",
+    info: "bg-accent/10 text-accent",
+  }[tone];
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${styles}`}>{children}</span>;
+}
+
+/** Status of the last transaction: sending, confirmed or rejected, with a link to the explorer. */
+export function TxBanner() {
+  const { tx, clearTx } = useSession();
+  if (!tx) return null;
+  const tone =
+    tx.phase === "confirmed"
+      ? "border-ok/40 bg-ok/10"
+      : tx.phase === "rejected"
+        ? "border-danger/40 bg-danger/10"
+        : "border-line bg-surface";
+  return (
+    <div role="status" className={`flex items-start justify-between gap-4 rounded-xl border p-4 text-sm ${tone}`}>
+      <div>
+        <div className="font-medium">
+          {tx.phase === "sending" && `Sending: ${tx.label}…`}
+          {tx.phase === "confirmed" && `Confirmed: ${tx.label}`}
+          {tx.phase === "rejected" && `Rejected: ${tx.label}`}
+        </div>
+        {tx.phase === "sending" && <div className="mt-1 text-muted">Approve it in your wallet if asked.</div>}
+        {tx.phase === "rejected" && <div className="mt-1">{tx.error}</div>}
+        {tx.phase === "confirmed" && (
+          <a
+            href={explorerTx(tx.signature)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-block underline underline-offset-2"
+          >
+            View transaction on Solana Explorer
+          </a>
+        )}
+      </div>
+      {tx.phase !== "sending" && (
+        <button onClick={clearTx} className="text-muted hover:text-ink" aria-label="Dismiss">
+          ✕
+        </button>
+      )}
+    </div>
+  );
+}
