@@ -133,8 +133,7 @@ export function App() {
         )}
       </main>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 text-sm text-muted">
-        <span>Mentora · built on Solana with a custom Anchor program</span>
+      <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-5 text-sm text-muted">
         <span className="flex gap-5">
           <a href={explorerAddress(PROGRAM_ID)} target="_blank" rel="noopener noreferrer" className="hover:text-ink">
             Program
