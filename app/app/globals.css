@@ -1,57 +1,102 @@
 @import "tailwindcss";
 
+/* One theme only: deep navy with a light-blue highlight. */
 :root {
-  --page: #f6f5f1;
-  --surface: #ffffff;
-  --line: #e2dfd6;
-  --ink: #1c1b18;
-  --muted: #6b675d;
-  --accent: #5b3fd6;
-  --accent-strong: #4a31b8;
-  --ok: #17794a;
-  --wait: #a35c00;
-  --danger: #b3261e;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #121110;
-    --surface: #1c1b19;
-    --line: #34322d;
-    --ink: #efede6;
-    --muted: #a19d92;
-    --accent: #a594ff;
-    --accent-strong: #8f7bf5;
-    --ok: #5fd39a;
-    --wait: #f0b35a;
-    --danger: #ff8a80;
-  }
+  color-scheme: dark;
+  --page: #0a1120;
+  --surface: #121b2e;
+  --raised: #18233a;
+  --line: #26344f;
+  --ink: #eaf1ff;
+  --muted: #93a5c4;
+  --accent: #8fd4ff;
+  --accent-strong: #b7e4ff;
+  --primary: #2f6bea;
+  --primary-strong: #4a82f5;
+  --ok: #5fd39a;
+  --wait: #f0b35a;
+  --danger: #ff8a80;
 }
 
 @theme inline {
   --color-page: var(--page);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
   --color-ok: var(--ok);
   --color-wait: var(--wait);
   --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-poppins);
 }
 
 body {
-  background: var(--page);
+  background:
+    radial-gradient(900px 420px at 15% -10%, rgba(47, 107, 234, 0.22), transparent 70%),
+    radial-gradient(700px 380px at 95% 0%, rgba(143, 212, 255, 0.1), transparent 70%),
+    var(--page);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  /* The primary button keeps dark text on the lighter accent used in dark mode. */
-  .bg-accent.text-white {
-    color: #14121f;
-  }
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-poppins), var(--font-geist-sans), system-ui, sans-serif;
+}
+
+select,
+input,
+textarea {
+  color: var(--ink);
+}
+
+select option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+::selection {
+  background: rgba(143, 212, 255, 0.3);
+}
+
+/* Wallet button from the wallet adapter, matched to the rest of the interface. */
+.wallet-adapter-button,
+.wallet-adapter-button.wallet-adapter-button-trigger {
+  height: 38px !important;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 38px !important;
+  background: linear-gradient(180deg, var(--primary-strong), var(--primary));
+}
+
+.wallet-adapter-button:not([disabled]):hover {
+  background: var(--primary-strong);
+}
+
+.wallet-adapter-button-trigger {
+  background: linear-gradient(180deg, var(--primary-strong), var(--primary));
+}
+
+.wallet-adapter-modal-wrapper {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-family: inherit;
+}
+
+.wallet-adapter-dropdown-list {
+  background: var(--raised);
+  border: 1px solid var(--line);
 }

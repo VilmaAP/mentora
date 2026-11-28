@@ -166,7 +166,7 @@ export function ClientTab() {
               </select>
             </label>
 
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-4 rounded-xl border border-line bg-page/60 p-4 sm:grid-cols-4">
               <Stat label="Price" value={`${sol(agent.account.priceLamports)} SOL`} />
               <Stat label="Experts' share" value={pct(agent.account.expertBpsTotal)} />
               <Stat label="Paid uses" value={agent.account.totalUses.toString()} />
@@ -263,7 +263,11 @@ function AnswerCard({ answer }: { answer: Answer }) {
       </p>
 
       <div className="mt-5 rounded-lg border border-ok/40 bg-ok/10 p-4 text-sm">
-        <div className="font-semibold">Where your {sol(answer.price)} SOL went</div>
+        <div className="font-display text-base font-semibold">Where your {sol(answer.price)} SOL went</div>
+        <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-line" aria-hidden="true">
+          <div className="bg-ok" style={{ width: `${answer.expertBps / 100}%` }} />
+          <div className="flex-1 bg-primary" />
+        </div>
         <div className="mt-3 grid grid-cols-2 gap-4">
           <Stat
             label={`Experts (${pct(answer.expertBps)})`}

@@ -7,8 +7,8 @@ import { useSession } from "@/lib/session";
 
 export function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-line bg-surface p-5">
-      <h2 className="text-base font-semibold">{title}</h2>
+    <section className="rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_12px_32px_-18px_rgba(0,0,0,0.7)] sm:p-6">
+      <h2 className="text-lg font-semibold">{title}</h2>
       {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
       <div className="mt-4">{children}</div>
     </section>
@@ -19,14 +19,14 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primar
 
 export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
   const styles = {
-    primary: "bg-accent text-white hover:bg-accent-strong",
-    secondary: "border border-line bg-surface hover:bg-page",
+    primary: "bg-primary text-white shadow-sm hover:bg-primary-strong",
+    secondary: "border border-line bg-raised text-ink hover:border-accent/60",
     danger: "border border-danger/40 text-danger hover:bg-danger/10",
   }[variant];
   return (
     <button
       {...props}
-      className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
+      className={`rounded-[10px] px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
     />
   );
 }
@@ -51,8 +51,8 @@ export function Field({ label, suffix, className = "", ...props }: FieldProps) {
 export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <div className="text-xs uppercase tracking-wide text-muted">{label}</div>
-      <div className="mt-0.5 font-medium tabular-nums">{value}</div>
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</div>
+      <div className="mt-1 text-base font-semibold tabular-nums">{value}</div>
     </div>
   );
 }
@@ -86,15 +86,15 @@ export function TxBanner() {
   if (!tx) return null;
   const tone =
     tx.phase === "confirmed"
-      ? "border-ok bg-surface"
+      ? "border-ok bg-raised"
       : tx.phase === "rejected"
-        ? "border-danger bg-surface"
-        : "border-line bg-surface";
+        ? "border-danger bg-raised"
+        : "border-line bg-raised";
   const titleTone = tx.phase === "confirmed" ? "text-ok" : tx.phase === "rejected" ? "text-danger" : "";
   return (
     <div
       role="status"
-      className={`fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl items-start justify-between gap-4 rounded-xl border p-4 text-sm shadow-lg backdrop-blur ${tone}`}
+      className={`fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl items-start justify-between gap-4 rounded-xl border-2 p-4 text-sm shadow-2xl ${tone}`}
     >
       <div>
         <div className={`font-semibold ${titleTone}`}>
