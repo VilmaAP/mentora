@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { explorerAddress, PROGRAM_ID, short } from "@/lib/mentora";
 import { CompanyTab } from "./CompanyTab";
+import { ExpertTab } from "./ExpertTab";
 import { Card, TxBanner } from "./ui";
 
 // The wallet button reads browser-only state, so it is rendered on the client only.
@@ -62,13 +63,7 @@ export function App() {
       <TxBanner />
       <main className="mt-5 space-y-5 pb-28">
         {tab === "Company" && <CompanyTab />}
-        {tab === "Expert" && (
-          <Card title="Expert" hint="Under construction.">
-            <p className="text-sm text-muted">
-              Here the expert will review proposals, accept her share, claim royalties and answer share changes.
-            </p>
-          </Card>
-        )}
+        {tab === "Expert" && <ExpertTab />}
         {tab === "Client" && (
           <Card title="Client" hint="Under construction.">
             <p className="text-sm text-muted">Here a client will pay for a question and get the agent&apos;s answer.</p>
