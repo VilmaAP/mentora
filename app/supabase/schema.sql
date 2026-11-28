@@ -26,3 +26,7 @@ create index if not exists faucet_grants_ip_at on faucet_grants (ip, at);
 alter table knowledge     enable row level security;
 alter table used_receipts enable row level security;
 alter table faucet_grants enable row level security;
+
+-- New Supabase projects do not grant table privileges to the API roles automatically.
+-- Only the server role gets access; anon and authenticated get none.
+grant select, insert, update, delete on knowledge, used_receipts, faucet_grants to service_role;
