@@ -93,7 +93,8 @@ export async function POST(request: Request) {
         ? "Your judgment comes from knowledge contributed by the company's experts, given below. Base your answer on it. If the question is not covered by that knowledge, say so instead of making something up.\n\n" +
           sources.map((t, i) => `<expert_knowledge expert="${i + 1}">\n${t}\n</expert_knowledge>`).join("\n\n")
         : "No expert knowledge has been loaded for this agent yet. Answer from general knowledge and say clearly that you are doing so.",
-      "Keep the answer short: a few sentences, or a short list when the question asks for steps.",
+      "Keep the answer short: a few sentences, or a short numbered list when the question asks for steps.",
+      "Your answer is shown as plain text, so write plain text: no Markdown, no asterisks for emphasis, no headings.",
     ].join("\n\n");
 
     const client = new Anthropic();
