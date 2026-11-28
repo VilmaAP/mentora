@@ -11,10 +11,10 @@ pub use state::*;
 
 declare_id!("DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp");
 
-/// Mentora: regalías para quien le enseñó a la IA.
-/// Cada pago por usar un agente se reparte solo entre la empresa y los expertos
-/// que aportaron el conocimiento, y el porcentaje de un experto no se puede
-/// cambiar sin su firma.
+/// Mentora: royalties for the people who taught the AI.
+/// Every payment for using an agent is split between the company and the experts
+/// who contributed the knowledge, and an expert's percentage cannot be
+/// changed without their signature.
 #[program]
 pub mod mentora {
     use super::*;

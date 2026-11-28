@@ -27,7 +27,7 @@ pub struct ClaimExpert<'info> {
     pub contribution: Account<'info, Contribution>,
 }
 
-/// La experta retira sus regalías acumuladas.
+/// The expert claims their accumulated royalties.
 pub fn handle_claim_expert(ctx: Context<ClaimExpert>) -> Result<()> {
     let acc = ctx.accounts.agent.acc_per_bps;
     let contribution = &mut ctx.accounts.contribution;
@@ -55,7 +55,7 @@ pub struct ClaimCompany<'info> {
     pub agent: Account<'info, Agent>,
 }
 
-/// La empresa retira su parte. Nunca puede tocar lo que corresponde a los expertos.
+/// The company claims its part. It can never touch what belongs to the experts.
 pub fn handle_claim_company(ctx: Context<ClaimCompany>) -> Result<()> {
     let amount = ctx.accounts.agent.company_pending;
     require!(amount > 0, MentoraError::NothingToClaim);

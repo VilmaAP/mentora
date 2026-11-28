@@ -109,8 +109,8 @@ anchor build
 cargo test
 ```
 
-- `flujo_completo_de_regalias` (full royalty flow): payment with no experts, an unaccepted contribution that earns nothing, acceptance only with the expert's signature, 70/30 split, a cut the company cannot approve alone, a percentage change agreed by both parties, a second expert, the 100% cap, share transfer, claims, and a final agent account balance equal to its rent-exempt minimum.
-- `un_tercero_no_puede_cobrar_ni_ceder` (a third party cannot claim or transfer): a third party cannot propose contributions, claim royalties, transfer a share or withdraw the company's share.
+- `full_royalty_flow`: payment with no experts, an unaccepted contribution that earns nothing, acceptance only with the expert's signature, 70/30 split, a cut the company cannot approve alone, a percentage change agreed by both parties, a second expert, the 100% cap, share transfer, claims, and a final agent account balance equal to its rent-exempt minimum.
+- `third_party_cannot_claim_or_transfer`: a third party cannot propose contributions, claim royalties, transfer a share or withdraw the company's share.
 
 ## Local setup
 

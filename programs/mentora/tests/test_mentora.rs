@@ -16,7 +16,7 @@ use {
 };
 
 const AGENT_ID: u64 = 1;
-const PRICE: u64 = 1_000_000; // 0,001 SOL por uso
+const PRICE: u64 = 1_000_000; // 0.001 SOL per use
 const SOL: u64 = 1_000_000_000;
 
 fn setup() -> LiteSVM {
@@ -26,7 +26,7 @@ fn setup() -> LiteSVM {
     svm
 }
 
-/// Envía una instrucción; el primer firmante paga la comisión.
+/// Sends one instruction; the first signer pays the fee.
 fn send(svm: &mut LiteSVM, ix: Instruction, signers: &[&Keypair]) -> bool {
     svm.expire_blockhash();
     let blockhash = svm.latest_blockhash();
@@ -105,7 +105,7 @@ fn pay_use(svm: &mut LiteSVM, client: &Keypair, agent: &Pubkey) -> bool {
     )
 }
 
-/// La empresa propone el aporte `index` para `expert`.
+/// The company proposes contribution `index` for `expert`.
 fn propose(
     svm: &mut LiteSVM,
     company: &Keypair,
@@ -234,7 +234,7 @@ fn contribution(svm: &LiteSVM, agent: &Pubkey, index: u16) -> Contribution {
 }
 
 #[test]
-fn flujo_completo_de_regalias() {
+fn full_royalty_flow() {
     let mut svm = setup();
     let company = Keypair::new();
     let expert = Keypair::new();
@@ -247,22 +247,22 @@ fn flujo_completo_de_regalias() {
     }
     let agent = agent_pda(&company.pubkey());
 
-    // 1. La empresa publica el agente.
-    assert!(register_agent(&mut svm, &company, "Cobranzas"));
+    // 1. The company publishes the agent.
+    assert!(register_agent(&mut svm, &company, "Debt Collection"));
 
-    // 2. La empresa propone el aporte de la experta con 30 %. Aún no vale:
-    //    falta la firma de ella, así que el uso siguiente es todo de la empresa.
+    // 2. The company proposes the expert's contribution at 30%. It has no effect yet:
+    //    her signature is missing, so the next use goes entirely to the company.
     assert!(propose(&mut svm, &company, &agent, 0, expert.pubkey(), 3_000));
     assert!(!contribution(&svm, &agent, 0).accepted);
     assert!(pay_use(&mut svm, &client, &agent));
     assert_eq!(read::<Agent>(&svm, &agent).company_pending, PRICE);
     assert!(!claim(&mut svm, &expert, &agent, 0));
 
-    // 3. Nadie puede aceptar en nombre de la experta: ni la empresa ni un tercero.
+    // 3. Nobody can accept on the expert's behalf: neither the company nor a third party.
     assert!(!accept(&mut svm, &company, &agent, 0));
     assert!(!accept(&mut svm, &intruder, &agent, 0));
 
-    // 4. La experta acepta con su firma y queda con el 30 %. No se acepta dos veces.
+    // 4. The expert accepts with her signature and holds 30%. It cannot be accepted twice.
     assert!(accept(&mut svm, &expert, &agent, 0));
     let c = contribution(&svm, &agent, 0);
     assert!(c.accepted);
@@ -271,15 +271,15 @@ fn flujo_completo_de_regalias() {
     assert_eq!(read::<Agent>(&svm, &agent).expert_bps_total, 3_000);
     assert!(!accept(&mut svm, &expert, &agent, 0));
 
-    // 5. La empresa propone bajarle el porcentaje a 1 %. Proponer no cambia nada,
-    //    y la empresa no puede aceptar su propia propuesta. Un tercero tampoco.
+    // 5. The company proposes cutting her share to 1%. Proposing changes nothing,
+    //    and the company cannot accept its own proposal. Neither can a third party.
     assert!(propose_change(&mut svm, &company, &agent, 0, 100));
     assert_eq!(contribution(&svm, &agent, 0).bps, 3_000);
     assert!(!accept_change(&mut svm, &company, &agent, 0));
     assert!(!accept_change(&mut svm, &intruder, &agent, 0));
     assert_eq!(contribution(&svm, &agent, 0).bps, 3_000);
 
-    // 6. Con la propuesta pendiente, los usos se siguen repartiendo 70 / 30.
+    // 6. With the proposal pending, uses are still split 70 / 30.
     assert!(pay_use(&mut svm, &client, &agent));
     assert!(pay_use(&mut svm, &client, &agent));
     let a: Agent = read(&svm, &agent);
@@ -290,20 +290,20 @@ fn flujo_completo_de_regalias() {
     assert_eq!(r.client, client.pubkey());
     assert_eq!(r.amount, PRICE);
 
-    // 7. La experta rechaza la rebaja. Un tercero no puede rechazar ni proponer.
+    // 7. The expert rejects the cut. A third party cannot reject or propose.
     assert!(!reject_change(&mut svm, &intruder, &agent, 0));
     assert!(reject_change(&mut svm, &expert, &agent, 0));
     assert_eq!(contribution(&svm, &agent, 0).proposed_bps, 0);
     assert!(!accept_change(&mut svm, &expert, &agent, 0));
     assert!(!propose_change(&mut svm, &intruder, &agent, 0, 100));
 
-    // 8. La experta tampoco puede subírselo sola.
+    // 8. The expert cannot raise her own share alone either.
     assert!(propose_change(&mut svm, &expert, &agent, 0, 9_000));
     assert!(!accept_change(&mut svm, &expert, &agent, 0));
     assert_eq!(contribution(&svm, &agent, 0).bps, 3_000);
 
-    // 9. La experta retira sus regalías: 2 usos * 30 % = 600.000 lamports.
-    //    (La comisión de la transacción la paga otra cuenta para medir el monto exacto.)
+    // 9. The expert claims her royalties: 2 uses * 30% = 600,000 lamports.
+    //    (Another account pays the transaction fee so the exact amount can be measured.)
     let claim_paid_by = |svm: &mut LiteSVM, payer: &Keypair, who: &Keypair, index: u16| {
         send(
             svm,
@@ -324,28 +324,28 @@ fn flujo_completo_de_regalias() {
     let c = contribution(&svm, &agent, 0);
     assert_eq!(c.pending, 0);
     assert_eq!(c.total_earned, 600_000);
-    // No se puede retirar dos veces.
+    // It cannot be claimed twice.
     assert!(!claim(&mut svm, &expert, &agent, 0));
 
-    // 10. Cuando una parte propone y la otra acepta, el porcentaje sí cambia (30 % -> 40 %).
+    // 10. When one party proposes and the other accepts, the share does change (30% -> 40%).
     assert!(propose_change(&mut svm, &expert, &agent, 0, 4_000));
     assert!(accept_change(&mut svm, &company, &agent, 0));
     assert_eq!(contribution(&svm, &agent, 0).bps, 4_000);
     assert_eq!(read::<Agent>(&svm, &agent).expert_bps_total, 4_000);
 
-    // 11. Se suma una segunda experta con 20 %: sale de la parte de la empresa.
+    // 11. A second expert joins with 20%: it comes out of the company's part.
     assert!(propose(&mut svm, &company, &agent, 1, expert2.pubkey(), 2_000));
     assert!(accept(&mut svm, &expert2, &agent, 1));
     let pending_before = read::<Agent>(&svm, &agent).company_pending;
     assert!(pay_use(&mut svm, &client, &agent));
     assert_eq!(read::<Agent>(&svm, &agent).company_pending - pending_before, 400_000);
 
-    // 12. No se puede superar el 100 % entre expertos.
+    // 12. Experts cannot add up to more than 100%.
     assert!(propose_change(&mut svm, &company, &agent, 0, 9_000));
     assert!(!accept_change(&mut svm, &expert, &agent, 0));
     assert_eq!(contribution(&svm, &agent, 0).bps, 4_000);
 
-    // 13. La experta cede su participación; la nueva dueña cobra y la anterior ya no.
+    // 13. The expert transfers her share; the new owner earns and the previous one no longer does.
     assert!(transfer(&mut svm, &expert, &agent, 0, heir.pubkey()));
     assert_eq!(contribution(&svm, &agent, 0).proposed_bps, 0);
     assert!(!claim(&mut svm, &expert, &agent, 0));
@@ -353,12 +353,12 @@ fn flujo_completo_de_regalias() {
     assert!(claim_paid_by(&mut svm, &company, &heir, 0));
     assert_eq!(svm.get_balance(&heir.pubkey()).unwrap() - before, 400_000);
 
-    // 14. La segunda experta cobra su 20 % del último uso.
+    // 14. The second expert claims her 20% of the last use.
     let before = svm.get_balance(&expert2.pubkey()).unwrap();
     assert!(claim_paid_by(&mut svm, &company, &expert2, 1));
     assert_eq!(svm.get_balance(&expert2.pubkey()).unwrap() - before, 200_000);
 
-    // 15. La empresa retira lo suyo y la cuenta del agente conserva solo su depósito mínimo.
+    // 15. The company claims its part and the agent account keeps only its rent-exempt minimum.
     let owed = read::<Agent>(&svm, &agent).company_pending;
     let before = svm.get_balance(&agent).unwrap();
     assert!(claim_company(&mut svm, &company, &agent));
@@ -369,7 +369,7 @@ fn flujo_completo_de_regalias() {
 }
 
 #[test]
-fn un_tercero_no_puede_cobrar_ni_ceder() {
+fn third_party_cannot_claim_or_transfer() {
     let mut svm = setup();
     let company = Keypair::new();
     let expert = Keypair::new();
@@ -380,8 +380,8 @@ fn un_tercero_no_puede_cobrar_ni_ceder() {
     }
     let agent = agent_pda(&company.pubkey());
 
-    assert!(register_agent(&mut svm, &company, "Soporte"));
-    // Un tercero no puede proponer aportes en el agente de otra empresa.
+    assert!(register_agent(&mut svm, &company, "Support"));
+    // A third party cannot propose contributions on another company's agent.
     assert!(!send(
         &mut svm,
         ix(
@@ -403,11 +403,11 @@ fn un_tercero_no_puede_cobrar_ni_ceder() {
     assert!(accept(&mut svm, &expert, &agent, 0));
     assert!(pay_use(&mut svm, &client, &agent));
 
-    // Un intruso no puede cobrar las regalías de la experta.
+    // An intruder cannot claim the expert's royalties.
     assert!(!claim(&mut svm, &intruder, &agent, 0));
-    // Ni quedarse con su participación.
+    // Nor take over her share.
     assert!(!transfer(&mut svm, &intruder, &agent, 0, intruder.pubkey()));
-    // Ni retirar la parte de la empresa.
+    // Nor withdraw the company's part.
     assert!(!claim_company(&mut svm, &intruder, &agent));
     assert_eq!(contribution(&svm, &agent, 0).expert, expert.pubkey());
 }

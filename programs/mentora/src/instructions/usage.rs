@@ -27,8 +27,8 @@ pub struct PayUse<'info> {
     pub system_program: Program<'info, System>,
 }
 
-/// El cliente paga un uso del agente. El pago se reparte en el acto entre
-/// la empresa y los expertos, y queda un recibo que el agente verifica.
+/// The client pays for one use of the agent. The payment is split on the spot between
+/// the company and the experts, and leaves a receipt that the agent verifies.
 pub fn handle_pay_use(ctx: Context<PayUse>) -> Result<()> {
     let price = ctx.accounts.agent.price_lamports;
 
@@ -41,7 +41,7 @@ pub fn handle_pay_use(ctx: Context<PayUse>) -> Result<()> {
 
     let agent = &mut ctx.accounts.agent;
 
-    // Parte de los expertos: precio * suma de sus porcentajes.
+    // Experts' part: price * sum of their shares.
     let experts_part = (price as u128)
         .checked_mul(agent.expert_bps_total as u128)
         .ok_or(MentoraError::MathOverflow)?

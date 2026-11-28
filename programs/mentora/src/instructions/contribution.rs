@@ -8,7 +8,7 @@ use crate::{
 
 #[derive(Accounts)]
 pub struct ProposeContribution<'info> {
-    /// La empresa propone el aporte y paga la creación de la cuenta.
+    /// The company proposes the contribution and pays for the account.
     #[account(mut)]
     pub company: Signer<'info>,
     #[account(
@@ -29,8 +29,8 @@ pub struct ProposeContribution<'info> {
     pub system_program: Program<'info, System>,
 }
 
-/// La empresa propone el aporte de una experta con su porcentaje.
-/// No vale nada hasta que la experta lo acepte con su firma.
+/// The company proposes an expert's contribution with its share.
+/// It has no effect until the expert accepts it with their signature.
 pub fn handle_propose_contribution(
     ctx: Context<ProposeContribution>,
     expert: Pubkey,
@@ -64,7 +64,7 @@ pub fn handle_propose_contribution(
 
 #[derive(Accounts)]
 pub struct AcceptContribution<'info> {
-    /// La experta firma: declara que el conocimiento es suyo y acepta el porcentaje.
+    /// The expert signs: declares the knowledge is theirs and accepts the share.
     pub expert: Signer<'info>,
     #[account(
         mut,
@@ -82,8 +82,8 @@ pub struct AcceptContribution<'info> {
     pub contribution: Account<'info, Contribution>,
 }
 
-/// La experta acepta. Desde aquí cobra su porcentaje de cada uso.
-/// El porcentaje sale de la parte de la empresa, nunca de otros expertos.
+/// The expert accepts. From here on they earn their share of every use.
+/// The share comes out of the company's part, never from other experts.
 pub fn handle_accept_contribution(ctx: Context<AcceptContribution>) -> Result<()> {
     let agent = &mut ctx.accounts.agent;
     let contribution = &mut ctx.accounts.contribution;
@@ -104,7 +104,7 @@ pub fn handle_accept_contribution(ctx: Context<AcceptContribution>) -> Result<()
 
 #[derive(Accounts)]
 pub struct ProposeShareChange<'info> {
-    /// La empresa o la experta.
+    /// The company or the expert.
     pub proposer: Signer<'info>,
     #[account(
         seeds = [AGENT_SEED, agent.company.as_ref(), &agent.agent_id.to_le_bytes()],
@@ -120,8 +120,8 @@ pub struct ProposeShareChange<'info> {
     pub contribution: Account<'info, Contribution>,
 }
 
-/// Una de las partes propone un porcentaje nuevo. Proponer no cambia nada:
-/// el porcentaje vigente sigue igual hasta que la otra parte acepte.
+/// One party proposes a new share. Proposing changes nothing:
+/// the current share stays in force until the other party accepts.
 pub fn handle_propose_share_change(ctx: Context<ProposeShareChange>, new_bps: u16) -> Result<()> {
     require!(new_bps > 0 && new_bps <= BPS_DENOMINATOR, MentoraError::InvalidShare);
     let proposer = ctx.accounts.proposer.key();
@@ -155,8 +155,8 @@ pub struct ResolveShareChange<'info> {
     pub contribution: Account<'info, Contribution>,
 }
 
-/// La otra parte acepta el cambio. Quien propuso no puede aceptarse a sí mismo:
-/// si propuso la empresa, solo vale la firma de la experta, y al revés.
+/// The other party accepts the change. The proposer cannot accept their own proposal:
+/// if the company proposed, only the expert's signature counts, and vice versa.
 pub fn handle_accept_share_change(ctx: Context<ResolveShareChange>) -> Result<()> {
     let signer = ctx.accounts.signer.key();
     let agent = &mut ctx.accounts.agent;
@@ -169,7 +169,7 @@ pub fn handle_accept_share_change(ctx: Context<ResolveShareChange>) -> Result<()
         require!(signer == agent.company, MentoraError::CompanySignatureRequired);
     }
 
-    // Primero se liquida lo ganado con el porcentaje anterior.
+    // First settle what was earned with the previous share.
     contribution.settle(agent.acc_per_bps)?;
 
     let new_total = agent
@@ -186,7 +186,7 @@ pub fn handle_accept_share_change(ctx: Context<ResolveShareChange>) -> Result<()
     Ok(())
 }
 
-/// Cualquiera de las dos partes descarta la propuesta. El porcentaje no cambia.
+/// Either party discards the proposal. The share does not change.
 pub fn handle_reject_share_change(ctx: Context<ResolveShareChange>) -> Result<()> {
     let signer = ctx.accounts.signer.key();
     let company = ctx.accounts.agent.company;
@@ -211,12 +211,12 @@ pub struct TransferShare<'info> {
     pub contribution: Account<'info, Contribution>,
 }
 
-/// La experta cede su participación a otra billetera (venta, donación o herencia).
+/// The expert transfers their share to another wallet (sale, gift or inheritance).
 pub fn handle_transfer_share(ctx: Context<TransferShare>, new_expert: Pubkey) -> Result<()> {
     let contribution = &mut ctx.accounts.contribution;
     require!(contribution.accepted, MentoraError::NotAccepted);
     contribution.expert = new_expert;
-    // Una propuesta pendiente no sobrevive al cambio de dueña.
+    // A pending proposal does not survive a change of owner.
     contribution.proposed_bps = 0;
     contribution.proposed_by = Pubkey::default();
     Ok(())

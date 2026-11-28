@@ -13,10 +13,10 @@ export type Mentora = {
     "description": "Created with Anchor"
   },
   "docs": [
-    "Mentora: regalías para quien le enseñó a la IA.",
-    "Cada pago por usar un agente se reparte solo entre la empresa y los expertos",
-    "que aportaron el conocimiento, y el porcentaje de un experto no se puede",
-    "cambiar sin su firma."
+    "Mentora: royalties for the people who taught the AI.",
+    "Every payment for using an agent is split between the company and the experts",
+    "who contributed the knowledge, and an expert's percentage cannot be",
+    "changed without their signature."
   ],
   "instructions": [
     {
@@ -35,7 +35,7 @@ export type Mentora = {
         {
           "name": "expert",
           "docs": [
-            "La experta firma: declara que el conocimiento es suyo y acepta el porcentaje."
+            "The expert signs: declares the knowledge is theirs and accepts the share."
           ],
           "signer": true,
           "relations": [
@@ -434,7 +434,7 @@ export type Mentora = {
         {
           "name": "company",
           "docs": [
-            "La empresa propone el aporte y paga la creación de la cuenta."
+            "The company proposes the contribution and pays for the account."
           ],
           "writable": true,
           "signer": true,
@@ -545,7 +545,7 @@ export type Mentora = {
         {
           "name": "proposer",
           "docs": [
-            "La empresa o la experta."
+            "The company or the expert."
           ],
           "signer": true
         },
@@ -848,70 +848,70 @@ export type Mentora = {
     {
       "code": 6000,
       "name": "nameTooLong",
-      "msg": "El nombre del agente supera los 32 caracteres"
+      "msg": "The agent name is longer than 32 characters"
     },
     {
       "code": 6001,
       "name": "invalidPrice",
-      "msg": "El precio por uso debe ser mayor que cero"
+      "msg": "The price per use must be greater than zero"
     },
     {
       "code": 6002,
       "name": "invalidShare",
-      "msg": "El porcentaje debe ser mayor que cero"
+      "msg": "The share must be between 0.01% and 100%"
     },
     {
       "code": 6003,
       "name": "shareOverflow",
-      "msg": "La suma de los porcentajes de los expertos supera el 100 %"
+      "msg": "The experts' shares would add up to more than 100%"
     },
     {
       "code": 6004,
       "name": "expertSignatureRequired",
-      "msg": "Solo el experto dueño de este aporte puede autorizar esta operación"
+      "msg": "Only the expert who owns this contribution can authorize this"
     },
     {
       "code": 6005,
       "name": "companySignatureRequired",
-      "msg": "Solo la empresa dueña del agente puede hacer esta operación"
+      "msg": "Only the company that owns the agent can do this"
     },
     {
       "code": 6006,
       "name": "nothingToClaim",
-      "msg": "No hay fondos para retirar"
+      "msg": "There is nothing to claim"
     },
     {
       "code": 6007,
       "name": "mathOverflow",
-      "msg": "Error aritmético"
+      "msg": "Arithmetic error"
     },
     {
       "code": 6008,
       "name": "notAccepted",
-      "msg": "La experta todavía no acepta este aporte"
+      "msg": "The expert has not accepted this contribution yet"
     },
     {
       "code": 6009,
       "name": "alreadyAccepted",
-      "msg": "Este aporte ya fue aceptado"
+      "msg": "This contribution was already accepted"
     },
     {
       "code": 6010,
       "name": "noProposal",
-      "msg": "No hay ninguna propuesta de cambio pendiente"
+      "msg": "There is no pending share change proposal"
     },
     {
       "code": 6011,
       "name": "notAParty",
-      "msg": "Solo la empresa o la experta de este aporte pueden hacer esta operación"
+      "msg": "Only the company or the expert of this contribution can do this"
     }
   ],
   "types": [
     {
       "name": "agent",
       "docs": [
-        "Un agente de IA publicado por una empresa. Esta cuenta también guarda",
-        "los fondos que pagan los clientes hasta que cada parte los retira."
+        "An AI agent published by a company. This account also holds",
+        "the funds paid by clients until each party claims them."
       ],
       "type": {
         "kind": "struct",
@@ -919,70 +919,70 @@ export type Mentora = {
           {
             "name": "company",
             "docs": [
-              "Empresa dueña del agente."
+              "Company that owns the agent."
             ],
             "type": "pubkey"
           },
           {
             "name": "agentId",
             "docs": [
-              "Identificador elegido por la empresa (permite tener varios agentes)."
+              "Identifier chosen by the company (allows several agents)."
             ],
             "type": "u64"
           },
           {
             "name": "name",
             "docs": [
-              "Nombre visible del agente."
+              "Display name of the agent."
             ],
             "type": "string"
           },
           {
             "name": "priceLamports",
             "docs": [
-              "Precio por uso, en lamports."
+              "Price per use, in lamports."
             ],
             "type": "u64"
           },
           {
             "name": "expertBpsTotal",
             "docs": [
-              "Suma de los porcentajes de todos los expertos, en puntos base (10000 = 100 %)."
+              "Sum of all accepted expert shares, in basis points (10000 = 100%)."
             ],
             "type": "u16"
           },
           {
             "name": "contributionsCount",
             "docs": [
-              "Cantidad de aportes registrados."
+              "Number of contributions created (accepted or not)."
             ],
             "type": "u16"
           },
           {
             "name": "totalUses",
             "docs": [
-              "Usos pagados hasta ahora."
+              "Paid uses so far."
             ],
             "type": "u64"
           },
           {
             "name": "totalRevenue",
             "docs": [
-              "Total recaudado, en lamports."
+              "Total revenue, in lamports."
             ],
             "type": "u64"
           },
           {
             "name": "companyPending",
             "docs": [
-              "Lo que la empresa puede retirar."
+              "What the company can claim."
             ],
             "type": "u64"
           },
           {
             "name": "accPerBps",
             "docs": [
-              "Acumulador: lamports ganados por cada punto base de experto, escalado por PRECISION."
+              "Accumulator: lamports earned per expert basis point, scaled by PRECISION."
             ],
             "type": "u128"
           },
@@ -996,7 +996,7 @@ export type Mentora = {
     {
       "name": "contribution",
       "docs": [
-        "El aporte de conocimiento de un experto y su participación en los ingresos."
+        "An expert's knowledge contribution and their share of the revenue."
       ],
       "type": {
         "kind": "struct",
@@ -1008,21 +1008,21 @@ export type Mentora = {
           {
             "name": "index",
             "docs": [
-              "Número de aporte dentro del agente."
+              "Contribution number within the agent."
             ],
             "type": "u16"
           },
           {
             "name": "expert",
             "docs": [
-              "Quien cobra las regalías. Puede cederse con `transfer_share`."
+              "Who earns the royalties. Can be transferred with `transfer_share`."
             ],
             "type": "pubkey"
           },
           {
             "name": "knowledgeHash",
             "docs": [
-              "Huella digital (SHA-256) del conocimiento aportado: prueba de autoría y fecha."
+              "SHA-256 hash of the contributed knowledge: proof of authorship and date."
             ],
             "type": {
               "array": [
@@ -1034,49 +1034,49 @@ export type Mentora = {
           {
             "name": "bps",
             "docs": [
-              "Porcentaje del experto en puntos base."
+              "The expert's share in basis points."
             ],
             "type": "u16"
           },
           {
             "name": "accepted",
             "docs": [
-              "Falso mientras la experta no haya aceptado el aporte con su firma."
+              "False until the expert accepts the contribution with their signature."
             ],
             "type": "bool"
           },
           {
             "name": "proposedBps",
             "docs": [
-              "Porcentaje propuesto y aún no aceptado por la otra parte (0 = no hay propuesta)."
+              "Share proposed and not yet accepted by the other party (0 = no proposal)."
             ],
             "type": "u16"
           },
           {
             "name": "proposedBy",
             "docs": [
-              "Quién hizo la propuesta: la empresa o la experta."
+              "Who made the proposal: the company or the expert."
             ],
             "type": "pubkey"
           },
           {
             "name": "accSnapshot",
             "docs": [
-              "Valor del acumulador del agente la última vez que se liquidó este aporte."
+              "Value of the agent accumulator the last time this contribution was settled."
             ],
             "type": "u128"
           },
           {
             "name": "pending",
             "docs": [
-              "Regalías ya liquidadas y aún no retiradas."
+              "Royalties already settled and not yet claimed."
             ],
             "type": "u64"
           },
           {
             "name": "totalEarned",
             "docs": [
-              "Total histórico ganado."
+              "Total earned over time."
             ],
             "type": "u64"
           },
@@ -1094,7 +1094,7 @@ export type Mentora = {
     {
       "name": "receipt",
       "docs": [
-        "Recibo de un uso pagado. El servicio del agente lo verifica antes de responder."
+        "Receipt of one paid use. The agent service verifies it before answering."
       ],
       "type": {
         "kind": "struct",
@@ -1136,7 +1136,7 @@ export type Mentora = {
     {
       "name": "bpsDenominator",
       "docs": [
-        "10000 puntos base = 100 %."
+        "10000 basis points = 100%."
       ],
       "type": "u16",
       "value": "10000"

@@ -18,7 +18,7 @@ pub struct RegisterAgent<'info> {
     pub system_program: Program<'info, System>,
 }
 
-/// La empresa publica un agente y fija su precio por uso.
+/// The company publishes an agent and sets its price per use.
 pub fn handle_register_agent(
     ctx: Context<RegisterAgent>,
     agent_id: u64,

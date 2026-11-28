@@ -2,28 +2,28 @@ use anchor_lang::prelude::*;
 
 #[error_code]
 pub enum MentoraError {
-    #[msg("El nombre del agente supera los 32 caracteres")]
+    #[msg("The agent name is longer than 32 characters")]
     NameTooLong,
-    #[msg("El precio por uso debe ser mayor que cero")]
+    #[msg("The price per use must be greater than zero")]
     InvalidPrice,
-    #[msg("El porcentaje debe ser mayor que cero")]
+    #[msg("The share must be between 0.01% and 100%")]
     InvalidShare,
-    #[msg("La suma de los porcentajes de los expertos supera el 100 %")]
+    #[msg("The experts' shares would add up to more than 100%")]
     ShareOverflow,
-    #[msg("Solo el experto dueño de este aporte puede autorizar esta operación")]
+    #[msg("Only the expert who owns this contribution can authorize this")]
     ExpertSignatureRequired,
-    #[msg("Solo la empresa dueña del agente puede hacer esta operación")]
+    #[msg("Only the company that owns the agent can do this")]
     CompanySignatureRequired,
-    #[msg("No hay fondos para retirar")]
+    #[msg("There is nothing to claim")]
     NothingToClaim,
-    #[msg("Error aritmético")]
+    #[msg("Arithmetic error")]
     MathOverflow,
-    #[msg("La experta todavía no acepta este aporte")]
+    #[msg("The expert has not accepted this contribution yet")]
     NotAccepted,
-    #[msg("Este aporte ya fue aceptado")]
+    #[msg("This contribution was already accepted")]
     AlreadyAccepted,
-    #[msg("No hay ninguna propuesta de cambio pendiente")]
+    #[msg("There is no pending share change proposal")]
     NoProposal,
-    #[msg("Solo la empresa o la experta de este aporte pueden hacer esta operación")]
+    #[msg("Only the company or the expert of this contribution can do this")]
     NotAParty,
 }
