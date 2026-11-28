@@ -74,7 +74,7 @@ Custom Rust program built with Anchor 1.1.2, in `programs/mentora/`. The web col
 | `register_agent` | company | Publishes an agent with its price per use | `programs/mentora/src/instructions/agent.rs` | `app/components/CompanyTab.tsx` |
 | `propose_contribution` | company | Proposes an expert's contribution with her percentage and the hash of the knowledge | `programs/mentora/src/instructions/contribution.rs` | `app/components/CompanyTab.tsx` |
 | `accept_contribution` | expert | Activates the contribution; she earns from this point on | `programs/mentora/src/instructions/contribution.rs` | `app/components/ExpertTab.tsx` |
-| `pay_use` | client | Charges the price, splits it and creates the receipt | `programs/mentora/src/instructions/usage.rs` | _pending_ |
+| `pay_use` | client | Charges the price, splits it and creates the receipt | `programs/mentora/src/instructions/usage.rs` | `app/components/ClientTab.tsx` |
 | `claim_expert` | expert | Settles and withdraws her royalties | `programs/mentora/src/instructions/claim.rs` | `app/components/ExpertTab.tsx` |
 | `claim_company` | company | Withdraws the company's share | `programs/mentora/src/instructions/claim.rs` | `app/components/CompanyTab.tsx` |
 | `propose_share_change` | company or expert | Proposes a new percentage; nothing changes yet | `programs/mentora/src/instructions/contribution.rs` | `app/components/CompanyTab.tsx`, `app/components/ExpertTab.tsx` |
@@ -130,17 +130,36 @@ cd app
 npm run dev   # web app on http://localhost:3000, talking to devnet
 ```
 
+Copy `app/.env.example` to `app/.env.local`:
+
 | Variable | Where | Use |
 |---|---|---|
 | `NEXT_PUBLIC_RPC_URL` | Browser and server | Optional. Defaults to `https://api.devnet.solana.com` |
+| `NEXT_PUBLIC_DEMO_AGENT` | Browser | Optional. Agent shown first in the Client tab |
+| `ANTHROPIC_API_KEY` | Server only | Language model behind the agent service |
+| `FAUCET_SECRET_KEY` | Server only | Wallet that funds test accounts with devnet SOL |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Server only | Off-chain data (`app/supabase/schema.sql`). Without them the server stores JSON files under `app/data`, which only works locally |
 
-_Pending: agent service variables._
+### Server routes
+
+| Route | File | What it does |
+|---|---|---|
+| `POST /api/ask` | `app/app/api/ask/route.ts` | Answers a question only if the receipt exists on-chain, belongs to the agent, is signed by the wallet that paid it and has not been used. A failed answer does not consume the receipt |
+| `POST /api/knowledge`, `GET /api/knowledge` | `app/app/api/knowledge/route.ts` | Stores the knowledge text only if its SHA-256 matches the hash recorded on-chain |
+| `POST /api/faucet` | `app/app/api/faucet/route.ts` | Sends 0.02 devnet SOL to a test account: once per address, three per IP per day |
+
+Smoke tests against a running server (`npm run build && npm start`):
+
+```bash
+node scripts/check-knowledge.mjs <agent address>   # knowledge route
+node scripts/check-ask.mjs <agent address>         # faucet -> pay_use on devnet -> /api/ask and its rejections
+```
 
 ## What existed before the hackathon and what was built during it
 
 **Before (practice, November 23–25):** a first version of the program (the ten instructions and their tests), deployed to devnet under a different program ID, and the flow script. It validated the design.
 
-**During the hackathon:** new repository, wallets and program ID; the program ported and redeployed to devnet with its IDL; the web app (wallet connection, Company and Expert tabs so far); _pending: Client tab, agent service, "Try without a wallet" mode and live demo._
+**During the hackathon:** new repository, wallets and program ID; the program ported and redeployed to devnet with its IDL; the web app (wallet connection and the Company, Expert and Client tabs), the agent service and the "Try without a wallet" mode; _pending: live demo._
 
 ## Known limits and future work
 

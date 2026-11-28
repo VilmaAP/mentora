@@ -3,8 +3,11 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { explorerAddress, PROGRAM_ID, short } from "@/lib/mentora";
+import { useSession } from "@/lib/session";
+import { ClientTab } from "./ClientTab";
 import { CompanyTab } from "./CompanyTab";
 import { ExpertTab } from "./ExpertTab";
+import { TestAccountBanner, TestAccountButton } from "./TestAccount";
 import { Card, TxBanner } from "./ui";
 
 // The wallet button reads browser-only state, so it is rendered on the client only.
@@ -17,7 +20,8 @@ const TABS = ["Client", "Expert", "Company"] as const;
 type Tab = (typeof TABS)[number];
 
 export function App() {
-  const [tab, setTab] = useState<Tab>("Company");
+  const { mode } = useSession();
+  const [tab, setTab] = useState<Tab>("Client");
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
@@ -42,8 +46,13 @@ export function App() {
             .
           </p>
         </div>
-        <WalletButton />
+        <div className="flex flex-wrap items-start gap-2">
+          {mode === "none" && <TestAccountButton />}
+          {mode !== "test" && <WalletButton />}
+        </div>
       </header>
+
+      <TestAccountBanner />
 
       <nav className="mt-6 flex gap-1 border-b border-line" aria-label="Role">
         {TABS.map((name) => (
@@ -62,12 +71,19 @@ export function App() {
 
       <TxBanner />
       <main className="mt-5 space-y-5 pb-28">
-        {tab === "Company" && <CompanyTab />}
-        {tab === "Expert" && <ExpertTab />}
-        {tab === "Client" && (
-          <Card title="Client" hint="Under construction.">
-            <p className="text-sm text-muted">Here a client will pay for a question and get the agent&apos;s answer.</p>
+        {tab === "Client" && <ClientTab />}
+        {tab !== "Client" && mode === "test" ? (
+          <Card title={tab} hint="This role needs a real wallet.">
+            <p className="text-sm text-muted">
+              The test account can only pay for questions. Exit the test account and connect a wallet on devnet to
+              act as {tab === "Company" ? "a company" : "an expert"}.
+            </p>
           </Card>
+        ) : (
+          <>
+            {tab === "Expert" && <ExpertTab />}
+            {tab === "Company" && <CompanyTab />}
+          </>
         )}
       </main>
     </div>
