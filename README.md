@@ -10,6 +10,8 @@ Royalties on Solana for the people who teach AI agents: an expert contributes he
 
 ![Mentora live demo: the Client tab with the demo agent](docs/demo.png)
 
+**In one sentence:** for experts whose knowledge trains a company's AI agent, and who today are paid once or not at all, Mentora pays a share of every paid use that the company cannot lower without their signature, unlike a bonus or a contractual percentage that depends on the company's own books.
+
 ## Try it in one minute
 
 1. Open https://mentora.aibalabs.ai. It opens on the **Client** tab with a demo agent already published, whose expert accepted a 30% share.
@@ -41,6 +43,16 @@ The deal between a company and an expert is lopsided: the company runs the agent
 - **One signature cannot change the percentage.** One party proposes and the other accepts. If the company proposes a cut and tries to approve it itself, the program rejects the transaction.
 - **Every use leaves a public receipt.** The expert can count paid uses without asking the company for anything.
 - **The share belongs to the expert.** She can transfer it to another wallet without the company's permission.
+
+## How this is different from what exists today
+
+| How it is solved today | What goes wrong | What Mentora does |
+|---|---|---|
+| A one-time bonus or fee for the expert | Paid once, while the agent earns for years | A percentage of every paid use, for as long as the agent is used |
+| A percentage promised in a contract | The company counts the uses and keeps the books; the expert has to trust its reports | The program counts and splits each payment; every use leaves a public receipt |
+| An internal revenue-sharing table in the company's database | The company can edit it at any time | The percentage changes only with both signatures; the program rejects anything else |
+
+The main flow is deliberately small: one payment, one instruction (`pay_use`), one visible result (the split).
 
 ## App diagram
 
