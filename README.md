@@ -6,13 +6,15 @@ Royalties on Solana for the people who teach AI agents: an expert contributes he
 - **Video:** _pending_
 - **Program on devnet:** [`DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp`](https://explorer.solana.com/address/DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp?cluster=devnet) (IDL published on-chain)
 
-> Built for the Dev3pack Global Hackathon (November 27–29, 2026), Solana main track. This README is updated at the end of every build stage.
+> Built for the Dev3pack Global Hackathon (November 27–29, 2026). Tracks: Best App Overall on Solana, Best Agentic App on Solana, Best Solana app using Supabase.
+
+![Mentora live demo: the Client tab with the demo agent](docs/demo.png)
 
 ## Try it in one minute
 
 1. Open https://mentora.aibalabs.ai. It opens on the **Client** tab with a demo agent already published, whose expert accepted a 30% share.
 2. Click **Try without a wallet**. The app creates a throwaway account in your browser and funds it with devnet SOL.
-3. Type a question (the demo agent knows how to negotiate overdue debts) and click **Pay 0.005 SOL and ask**.
+3. An example question is already filled in (the demo agent knows how to negotiate overdue debts). Keep it or write your own, and click **Pay 0.005 SOL and ask**.
 4. Read the answer. Below it you see how the program split your payment between the expert and the company, with links to the payment and the receipt on Solana Explorer.
 
 No wallet install and no SOL required.
@@ -29,7 +31,7 @@ So the project stalls, or ships with shallow knowledge. The company loses the ag
 
 Mentora gives that CEO something he can actually offer: a share of every paid use, enforced by a program neither side controls, that he cannot lower without her signature.
 
-_I implement AI agents for companies. This is the conversation I keep running into._
+_I am the CTO of AIBA Labs, where we implement AI agents for companies. This is the conversation we keep running into._
 
 ## Why this needs a blockchain
 
@@ -75,7 +77,7 @@ sequenceDiagram
 
 ## Solana integration
 
-Custom Rust program built with Anchor 1.1.2, in `programs/mentora/`. The web column is filled in as each screen is built.
+Custom Rust program built with Anchor 1.1.2, in `programs/mentora/`. Every rule of the product is enforced by the program, and each instruction is called from the web app:
 
 | Instruction | Signer | What it does | Program file | Web file that calls it |
 |---|---|---|---|---|
@@ -95,6 +97,40 @@ The full flow against devnet lives in `app/scripts/devnet-demo.mjs`: it publishe
 ### How a payment is split
 
 Paying every expert on every payment would require passing all their accounts in the transaction. The program uses an accumulator instead (`acc_per_bps` in the `Agent` account): each payment adds the amount earned per basis point, and each contribution settles the difference since its last settlement. The cost of a payment does not depend on how many experts there are. The logic is in `programs/mentora/src/instructions/usage.rs` and in `Contribution::settle` (`programs/mentora/src/state.rs`).
+
+## The agent on Solana (agentic track)
+
+Solana gives the AI agent two things it cannot get elsewhere: payments and provenance.
+
+- **Machine payments.** The agent is an AI service paid per request. Each agent is an on-chain account with a price per use. A client pays the program, which splits the payment and creates a `Receipt` account. The agent service reads that receipt on-chain and checks the payer's signature before it calls the model (Claude, through the Anthropic API), so the agent only works for uses that were paid and split.
+- **Provenance and ownership.** The knowledge the agent answers from is recorded on-chain as a SHA-256 hash, tied to the expert who contributed it and to the share she accepted with her own signature. The text is stored only if it matches that hash, and the agent service only answers from contributions the expert accepted.
+
+| What | File |
+|---|---|
+| Receipt check, then the model call | `app/app/api/ask/route.ts` |
+| Agent account and its price | `programs/mentora/src/state.rs` |
+| Payment, split and receipt | `programs/mentora/src/instructions/usage.rs` |
+| Client side: pay, sign the question, ask | `app/components/ClientTab.tsx` |
+
+## Supabase integration
+
+Supabase Postgres holds everything that should not live on-chain, and every record is tied to a Solana account:
+
+- **`knowledge`**: the text an expert contributes, stored under its `Contribution` address and accepted only if its SHA-256 matches the hash recorded on-chain.
+- **`used_receipts`**: keyed by `Receipt` address. The primary key guarantees that one payment buys one answer, even under concurrent requests.
+- **`faucet_grants`**: keyed by wallet address, to rate-limit the "Try without a wallet" mode.
+
+Tables use row level security with no public policies; only the server role reaches them, from the server routes.
+
+| What | File |
+|---|---|
+| Schema | `app/supabase/schema.sql` |
+| Data access | `app/lib/store.ts` |
+| Routes that use it | `app/app/api/ask/route.ts`, `app/app/api/knowledge/route.ts`, `app/app/api/faucet/route.ts` |
+
+## Tech stack
+
+Rust and Anchor 1.1.2 (program, tested with `litesvm`), Solana devnet, Next.js 16 with TypeScript and Tailwind CSS, Solana wallet adapter and `@solana/web3.js`, Supabase Postgres, Claude through the Anthropic API, hosted on Vercel.
 
 ## Program accounts
 
