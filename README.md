@@ -3,7 +3,7 @@
 Royalties on Solana for the people who teach AI agents: an expert contributes her knowledge, earns a percentage of every paid use, and that percentage cannot be changed without her signature.
 
 - **Live demo:** https://mentora.aibalabs.ai (hosted on Vercel; also at https://mentora-sol.vercel.app)
-- **Video:** _pending_
+- **Video (under 3 minutes):** https://youtu.be/42OTADnGVFI
 - **Program on devnet:** [`DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp`](https://explorer.solana.com/address/DLwrQyngJKDJzKtHegFKuLZTGkHwLtPYHeoHXuof3fXp?cluster=devnet) (IDL published on-chain)
 
 > Built for the Dev3pack Global Hackathon (November 27–29, 2026). Tracks: Best App Overall on Solana, Best Agentic App on Solana, Best Solana app using Supabase.
